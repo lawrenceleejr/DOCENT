@@ -42,6 +42,7 @@ _VENUE_TYPE_TO_INSTITUTION_TYPE = {
     VenueType.high_school: InstitutionType.school,
     VenueType.community_college: InstitutionType.college,
     VenueType.university: InstitutionType.university,
+    VenueType.laboratory: InstitutionType.other,
     VenueType.museum: InstitutionType.museum,
     VenueType.library: InstitutionType.library,
     VenueType.community_center: InstitutionType.other,

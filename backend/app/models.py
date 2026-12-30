@@ -30,6 +30,7 @@ class VenueType(str, enum.Enum):
     high_school = "high_school"
     community_college = "community_college"
     university = "university"
+    laboratory = "laboratory"
     museum = "museum"
     library = "library"
     community_center = "community_center"
