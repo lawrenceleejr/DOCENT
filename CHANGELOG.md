@@ -60,6 +60,10 @@ A pre-release audit of security, installation and usability.
 - Pages for a missing event, venue or profile were blank; they now say so.
   Unknown addresses show a not-found page instead of silently going home.
 - Signing in returns you to the page a shared link pointed at.
+- **The event form's start time showed AM/PM in Safari and Firefox** even on
+  computers set to 24-hour time. DOCENT now draws the field itself: it always
+  shows 24-hour time, like the rest of the app, and also understands `2:30 pm`,
+  `14.30` and `14h30` when typed (#90).
 - The privacy policy template and `PRIVACY.md` said notes were visible only to
   their author and admins, and that reports exclude host names. Both now match
   the app: notes are visible to signed-in members, and reports list the host's

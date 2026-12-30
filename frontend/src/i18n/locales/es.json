@@ -229,6 +229,7 @@
     "validation": {
       "pickVenue": "Elige o crea una sede",
       "dateRequired": "La fecha es obligatoria",
+      "startTimeInvalid": "Introduce una hora, por ejemplo 14:30 o 2:30 pm",
       "titleRequired": "El título es obligatorio",
       "eventTypeRequired": "El tipo de evento es obligatorio",
       "audienceRequired": "El público es obligatorio",

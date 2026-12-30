@@ -229,6 +229,7 @@
     "validation": {
       "pickVenue": "Pumili o gumawa ng venue",
       "dateRequired": "Kinakailangan ang petsa",
+      "startTimeInvalid": "Maglagay ng oras, halimbawa 14:30 o 2:30 pm",
       "titleRequired": "Kinakailangan ang pamagat",
       "eventTypeRequired": "Kinakailangan ang uri ng event",
       "audienceRequired": "Kinakailangan ang audience",

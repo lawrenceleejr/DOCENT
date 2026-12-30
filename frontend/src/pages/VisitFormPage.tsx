@@ -25,7 +25,7 @@ import {
   Tooltip,
   UnstyledButton,
 } from '@mantine/core';
-import { DateInput, TimeInput } from '@mantine/dates';
+import { DateInput } from '@mantine/dates';
 import {
   IconChevronDown,
   IconChevronRight,
@@ -57,8 +57,10 @@ import {
 } from '../api/types';
 import { useEnumLabel } from '../i18n/enumLabels';
 import { CoPresenterPicker } from '../components/CoPresenterPicker';
+import { TimeField } from '../components/TimeField';
 import { VenuePicker } from '../components/VenuePicker';
 import { confirmLeave, useUnsavedGuard } from '../components/useUnsavedGuard';
+import { parseTime } from '../lib/time';
 import { toDateString } from './VisitListPage';
 
 // Online venue types default to remote/broadcast reach on the form (#38).
@@ -172,9 +174,12 @@ export function VisitFormPage() {
       tags: [],
       links: [],
     },
+    validateInputOnBlur: ['start_time'],
     validate: {
       venue_id: (v) => (v !== null ? null : t('visitForm.validation.pickVenue')),
       visit_date: (v) => (v ? null : t('visitForm.validation.dateRequired')),
+      start_time: (v) =>
+        !v.trim() || parseTime(v) ? null : t('visitForm.validation.startTimeInvalid'),
       title: (v) => (v.trim().length > 0 ? null : t('visitForm.validation.titleRequired')),
       event_type: (v) => (v ? null : t('visitForm.validation.eventTypeRequired')),
       audience_levels: (v: string[]) =>
@@ -267,7 +272,7 @@ export function VisitFormPage() {
         venue_id: values.venue_id,
         status: values.status,
         visit_date: toDateString(values.visit_date!),
-        start_time: values.start_time || null,
+        start_time: parseTime(values.start_time),
         event_type: values.event_type,
         title: values.title.trim(),
         description: values.description.trim() || null,
@@ -394,7 +399,7 @@ export function VisitFormPage() {
                 popoverProps={{ withinPortal: true }}
                 {...form.getInputProps('visit_date')}
               />
-              <TimeInput
+              <TimeField
                 label={t('visitForm.startTimeLabel')}
                 {...form.getInputProps('start_time')}
               />

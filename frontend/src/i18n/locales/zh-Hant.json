@@ -229,6 +229,7 @@
     "validation": {
       "pickVenue": "請選擇或建立一個場地",
       "dateRequired": "請填寫日期",
+      "startTimeInvalid": "請輸入時間，例如 14:30 或 2:30 pm",
       "titleRequired": "請填寫標題",
       "eventTypeRequired": "請選擇活動類型",
       "audienceRequired": "請選擇對象",

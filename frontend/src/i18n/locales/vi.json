@@ -229,6 +229,7 @@
     "validation": {
       "pickVenue": "Chọn hoặc tạo một địa điểm",
       "dateRequired": "Vui lòng nhập ngày",
+      "startTimeInvalid": "Nhập giờ, ví dụ 14:30 hoặc 2:30 pm",
       "titleRequired": "Vui lòng nhập tiêu đề",
       "eventTypeRequired": "Vui lòng chọn loại sự kiện",
       "audienceRequired": "Vui lòng chọn đối tượng",

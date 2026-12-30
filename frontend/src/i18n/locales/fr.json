@@ -229,6 +229,7 @@
     "validation": {
       "pickVenue": "Choisissez ou créez un lieu",
       "dateRequired": "La date est requise",
+      "startTimeInvalid": "Saisissez une heure, par exemple 14:30 ou 2:30 pm",
       "titleRequired": "Le titre est requis",
       "eventTypeRequired": "Le type d'activité est requis",
       "audienceRequired": "Le public est requis",
