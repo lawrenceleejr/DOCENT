@@ -583,6 +583,25 @@ def test_new_venue_types(client):
         assert got["venue_type"] == vt
 
 
+def test_laboratory_venue_type(client):
+    """Laboratory (#60) can be saved, filtered by, broken down and mapped."""
+    register(client)
+    lab = create_venue(
+        client, name="National Lab", venue_type="laboratory", latitude=35.93, longitude=-84.31
+    )
+    school = create_venue(client, name="A School", latitude=35.96, longitude=-83.92)
+    create_visit(client, lab["id"], title="At the lab")
+    create_visit(client, school["id"], title="At school")
+
+    visits = client.get("/api/visits", params={"venue_type": "laboratory"}).json()
+    assert [v["title"] for v in visits["items"]] == ["At the lab"]
+    report = client.get("/api/reports/activities", params={"scope": "all", "format": "json"}).json()
+    assert "Laboratory" in {row["label"] for row in report["analysis"]["by_venue_type"]}
+    # The map has no institution type for labs; they sit under "other".
+    points = client.get("/api/map/venues", params={"types": "other"}).json()
+    assert [p["name"] for p in points] == ["National Lab"]
+
+
 def test_link_categories_website_slides(client):
     """website/agenda and slides/materials link categories roundtrip, and links
     can be attached to a *planned* event (agenda exists before it happens)."""

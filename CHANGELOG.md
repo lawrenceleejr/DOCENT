@@ -7,8 +7,8 @@ images to GHCR (`ghcr.io/lawrenceleejr/docent-{backend,frontend,backup}`).
 ## Unreleased
 
 ### Upgrading
-- No manual steps. One small database change (`users.time_format`) is applied
-  automatically on startup, and dates and times look the same until an admin
+- No manual steps. Two small database changes (`users.time_format` and the
+  `laboratory` venue type) are applied automatically on startup, and dates and times look the same until an admin
   changes their format.
 - **Set your time zone** under **Admin → Registration**. Until you do, calendar
   feeds carry no time zone, as before, and the server's "today" is UTC's. Once
@@ -16,6 +16,9 @@ images to GHCR (`ghcr.io/lawrenceleejr/docent-{backend,frontend,backup}`).
   refresh, which only changes what people in another time zone see.
 
 ### Added
+- **Laboratory** venue type, for national and international labs. Venues saved
+  as another type keep it until someone edits them. Sibling instances on an
+  older version list events at a laboratory under "Other" (#60).
 - **Time format**: 24-hour (14:30) or 12-hour (2:30 PM), set for the community
   under **Admin → Registration** and overridable by each member in their
   profile. It applies to event times, the event form and admin timestamps. The

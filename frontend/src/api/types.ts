@@ -7,6 +7,7 @@ export const VENUE_TYPES = [
   'high_school',
   'community_college',
   'university',
+  'laboratory',
   'museum',
   'library',
   'community_center',
