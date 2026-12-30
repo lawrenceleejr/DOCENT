@@ -1166,7 +1166,15 @@
     "replaceUrlBody": "Collez la nouvelle URL envoyée par {{label}}, par exemple après le renouvellement de son jeton. L'intervalle de synchronisation, le filtre d'étiquettes et les événements déjà récupérés sont conservés.",
     "newFeedUrlLabel": "Nouvelle URL du fil",
     "replaceUrlFailed": "L'URL du fil n'a pas été modifiée : {{error}}",
-    "urlReplaced": "URL du fil remplacée."
+    "urlReplaced": "URL du fil remplacée.",
+    "nameHint": "Les communautés sœurs vous verront sous le nom « {{name}} ». Vérifiez qu'il est assez précis pour vous reconnaître ailleurs, et modifiez-le avant de partager l'URL : elles conservent le nom reçu lors de leur première synchronisation.",
+    "nameMissingHint": "Votre communauté n'a pas encore de nom : les communautés sœurs ne verraient qu'une adresse web. Définissez un nom de la communauté précis dans la section d'inscription ci-dessus avant de partager l'URL.",
+    "syncFailed": "Échec de la synchronisation",
+    "noteLabel": "Note personnelle (facultatif)",
+    "noteDescription": "Visible uniquement par les administrateurs de cette instance. Par exemple, qui contacter là-bas.",
+    "notePlaceholder": "ex. : Géré par le service de médiation ; leur demander la nouvelle URL",
+    "addNote": "Ajouter une note",
+    "noteFor": "Note sur {{label}}"
   },
   "profileView": {
     "totalVisits": "Événements",

@@ -1166,7 +1166,15 @@
     "replaceUrlBody": "Dán URL mới mà {{label}} đã gửi cho bạn, ví dụ sau khi họ tạo lại mã token. Tần suất đồng bộ, bộ lọc thẻ và các sự kiện đã lấy về được giữ nguyên.",
     "newFeedUrlLabel": "URL nguồn cấp mới",
     "replaceUrlFailed": "URL nguồn cấp chưa được thay đổi: {{error}}",
-    "urlReplaced": "Đã thay URL nguồn cấp."
+    "urlReplaced": "Đã thay URL nguồn cấp.",
+    "nameHint": "Các cộng đồng đồng cấp sẽ thấy bạn với tên “{{name}}”. Hãy bảo đảm tên đủ cụ thể để người ở nơi khác nhận ra bạn, và đổi tên trước khi chia sẻ URL: họ giữ tên nhận được ở lần đồng bộ đầu tiên.",
+    "nameMissingHint": "Cộng đồng của bạn chưa có tên nên các cộng đồng đồng cấp chỉ thấy một địa chỉ web. Hãy đặt tên cộng đồng cụ thể trong phần đăng ký ở trên trước khi chia sẻ URL.",
+    "syncFailed": "Đồng bộ thất bại",
+    "noteLabel": "Ghi chú cá nhân (không bắt buộc)",
+    "noteDescription": "Chỉ quản trị viên của phiên bản này thấy được. Ví dụ: liên hệ với ai ở đó.",
+    "notePlaceholder": "vd. Do văn phòng outreach phụ trách; hỏi họ URL mới",
+    "addNote": "Thêm ghi chú",
+    "noteFor": "Ghi chú về {{label}}"
   },
   "profileView": {
     "totalVisits": "Sự kiện",

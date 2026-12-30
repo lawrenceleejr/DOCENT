@@ -415,6 +415,9 @@ class FederationPeer(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     label: Mapped[str | None] = mapped_column(String(255))
     feed_url: Mapped[str] = mapped_column(Text)
+    # The admins' own reminder about this sibling (who to contact, why it was
+    # added). Never leaves this instance.
+    notes: Mapped[str | None] = mapped_column(Text)
     interval: Mapped[FederationInterval] = mapped_column(
         Enum(FederationInterval, name="federation_interval"),
         server_default=FederationInterval.day.value,

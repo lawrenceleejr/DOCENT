@@ -1246,6 +1246,7 @@ class FederationPeerOut(BaseModel):
     consecutive_failures: int
     activity_count: int
     tag_filter: list[str] = []
+    notes: str | None
     created_at: datetime
 
 
@@ -1265,6 +1266,7 @@ class FederationPeerCreate(BaseModel):
     # Only pull this sibling's events whose tags overlap this list (#31);
     # empty pulls everything.
     tag_filter: list[str] = []
+    notes: str | None = Field(default=None, max_length=500)
 
     @field_validator("tag_filter")
     @classmethod
@@ -1279,6 +1281,7 @@ class FederationPeerUpdate(BaseModel):
     interval: FederationInterval | None = None
     enabled: bool | None = None
     tag_filter: list[str] | None = None
+    notes: str | None = Field(default=None, max_length=500)  # "" clears it
 
     @field_validator("tag_filter")
     @classmethod

@@ -436,6 +436,20 @@ def test_replace_peer_feed_url(client, monkeypatch):
     assert moved["label"] == "Sibling Lab"
 
 
+def test_peer_notes(client, monkeypatch):
+    register(client)
+    monkeypatch.setattr(fed, "fetch_peer", lambda url, **kwargs: SAMPLE_ENVELOPE)
+    url = "https://sib.example.edu/api/federation/activities?token=a"
+    peers = "/api/admin/federation/peers"
+    peer = client.post(peers, json={"feed_url": url, "notes": " Ask Sam at the lab "}).json()
+    assert peer["notes"] == "Ask Sam at the lab"
+    path = f"{peers}/{peer['id']}"
+    # Other changes leave it alone; an empty note clears it.
+    assert client.patch(path, json={"interval": "week"}).json()["notes"] == "Ask Sam at the lab"
+    assert client.patch(path, json={"notes": ""}).json()["notes"] is None
+    assert client.patch(path, json={"notes": "x" * 501}).status_code == 422
+
+
 def test_replacing_a_paused_peers_url_does_not_sync(client, monkeypatch):
     register(client)
     monkeypatch.setattr(fed, "fetch_page", lambda url, **kwargs: SAMPLE_ENVELOPE)

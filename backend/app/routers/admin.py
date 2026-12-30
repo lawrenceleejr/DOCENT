@@ -393,6 +393,7 @@ def _peer_out(peer: FederationPeer) -> FederationPeerOut:
         consecutive_failures=peer.consecutive_failures,
         activity_count=peer.activity_count,
         tag_filter=peer.tag_filter,
+        notes=peer.notes,
         created_at=peer.created_at,
     )
 
@@ -432,7 +433,12 @@ def preview_federation_peer(body: FederationPeerCreate, _admin: CurrentAdmin):
 @router.post("/federation/peers", response_model=FederationPeerOut, status_code=201)
 def add_federation_peer(body: FederationPeerCreate, _admin: CurrentAdmin, db: DbSession):
     url = _feed_url_or_400(body.feed_url)
-    peer = FederationPeer(feed_url=url, interval=body.interval, tag_filter=body.tag_filter)
+    peer = FederationPeer(
+        feed_url=url,
+        interval=body.interval,
+        tag_filter=body.tag_filter,
+        notes=(body.notes or "").strip() or None,
+    )
     db.add(peer)
     db.commit()
     db.refresh(peer)
@@ -467,6 +473,8 @@ def update_federation_peer(
         peer.interval = body.interval
     if body.enabled is not None:
         peer.enabled = body.enabled
+    if body.notes is not None:
+        peer.notes = body.notes.strip() or None
     if body.tag_filter is not None and body.tag_filter != (peer.tag_filter or []):
         peer.tag_filter = body.tag_filter
         resync = True

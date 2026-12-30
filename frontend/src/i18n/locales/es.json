@@ -1166,7 +1166,15 @@
     "replaceUrlBody": "Pega la nueva URL que te envió {{label}}, por ejemplo tras rotar su token. Se conservan el intervalo de sincronización, el filtro de etiquetas y los eventos ya obtenidos.",
     "newFeedUrlLabel": "Nueva URL del feed",
     "replaceUrlFailed": "La URL del feed no se cambió: {{error}}",
-    "urlReplaced": "URL del feed reemplazada."
+    "urlReplaced": "URL del feed reemplazada.",
+    "nameHint": "Las comunidades hermanas te verán como «{{name}}». Asegúrate de que el nombre sea lo bastante específico para que te reconozcan en otros lugares y cámbialo antes de compartir la URL: las comunidades hermanas conservan el nombre de su primera sincronización.",
+    "nameMissingHint": "Tu comunidad aún no tiene nombre, así que las comunidades hermanas solo verían una dirección web. Define un nombre de la comunidad específico en la sección de registro, más arriba, antes de compartir la URL.",
+    "syncFailed": "La sincronización falló",
+    "noteLabel": "Nota personal (opcional)",
+    "noteDescription": "Solo la ven los administradores de esta instancia. Por ejemplo, a quién contactar allí.",
+    "notePlaceholder": "p. ej. Lo lleva la oficina de divulgación; pedirles la nueva URL",
+    "addNote": "Añadir una nota",
+    "noteFor": "Nota sobre {{label}}"
   },
   "profileView": {
     "totalVisits": "Eventos",
