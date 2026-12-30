@@ -7,8 +7,8 @@ images to GHCR (`ghcr.io/lawrenceleejr/docent-{backend,frontend,backup}`).
 ## Unreleased
 
 ### Upgrading
-- No manual steps. Two small database changes (`users.time_format` and the
-  `laboratory` venue type) are applied automatically on startup, and dates and times look the same until an admin
+- No manual steps. Three small database changes (`users.time_format`, the
+  `laboratory` venue type and `federation_peers.notes`) are applied automatically on startup, and dates and times look the same until an admin
   changes their format.
 - **Set your time zone** under **Admin → Registration**. Until you do, calendar
   feeds carry no time zone, as before, and the server's "today" is UTC's. Once
@@ -19,6 +19,14 @@ images to GHCR (`ghcr.io/lawrenceleejr/docent-{backend,frontend,backup}`).
 - **Laboratory** venue type, for national and international labs. Venues saved
   as another type keep it until someone edits them. Sibling instances on an
   older version list events at a laboratory under "Other" (#60).
+- **Replace feed URL** for a sibling community, for when it rotates its token.
+  The new URL is checked before it is saved, and the sync interval, tag filter
+  and events already pulled are kept. Until now the sibling had to be removed
+  and added again (#96).
+- **Notes on siblings**: a private reminder next to each sibling community, such
+  as who to contact there. Only this instance's admins see it.
+- The Federation settings show the name siblings will see for your community,
+  with a reminder to make it specific.
 - **Time format**: 24-hour (14:30) or 12-hour (2:30 PM), set for the community
   under **Admin → Registration** and overridable by each member in their
   profile. It applies to event times, the event form and admin timestamps. The
@@ -43,6 +51,11 @@ images to GHCR (`ghcr.io/lawrenceleejr/docent-{backend,frontend,backup}`).
   taken as May 11, `5 nov` became 2001, and 31 February became 3 March. Text
   that isn't a real date in the community's format is now refused with an
   explanation. Ambiguous dates in an imported CSV follow the same format.
+- **Sync now**, **Sync all now** and adding a sibling said all was well even when
+  the sync failed. They now show which sibling failed and why.
+- Renaming a community now reaches its siblings: a sibling's name is updated on
+  every sync, where it used to stay as it was on the first one. Siblings on an
+  older version keep the first name until they upgrade.
 - Events on the same day are listed in order of start time.
 - The calendar pop-up is in the interface language, and weeks start on Sunday
   where dates are written month first.

@@ -1,6 +1,7 @@
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlparse
 
+import httpx
 from sqlalchemy import select
 
 from app.models import FederatedActivity, FederationInterval, FederationPeer
@@ -386,6 +387,94 @@ def test_admin_peer_crud(client, monkeypatch):
 
     assert client.delete(f"/api/admin/federation/peers/{pid}").status_code == 204
     assert client.get("/api/admin/federation/peers").json() == []
+
+
+def test_replace_peer_feed_url(client, monkeypatch):
+    """After a sibling rotates its token, its URL can be replaced in place (#96)."""
+    register(client)
+    good = {"token=old"}
+
+    def fetch_page(url, **kwargs):
+        if not any(url.endswith(token) for token in good):
+            request = httpx.Request("GET", url)
+            raise httpx.HTTPStatusError(
+                f"403 for {url}", request=request, response=httpx.Response(403, request=request)
+            )
+        return {"hello": "world"} if "/other" in url else SAMPLE_ENVELOPE
+
+    monkeypatch.setattr(fed, "fetch_page", fetch_page)
+    feed = "https://sib.example.edu/api/federation/activities?token="
+    peer = client.post(
+        "/api/admin/federation/peers",
+        json={"feed_url": feed + "old", "interval": "hour", "tag_filter": []},
+    ).json()
+    path = f"/api/admin/federation/peers/{peer['id']}"
+
+    good.clear()
+    good.add("token=new")
+    broken = client.post(path + "/sync").json()
+    assert broken["last_status"] == "error" and broken["activity_count"] == 2
+
+    # The old URL again, a page that isn't a feed, and a non-URL are refused…
+    refused = client.patch(path, json={"feed_url": feed + "old"})
+    assert refused.status_code == 400 and "403" in refused.json()["detail"]
+    assert "token=old" not in refused.text
+    for bad in ("https://sib.example.edu/other?token=new", "nonsense", ""):
+        assert client.patch(path, json={"feed_url": bad}).status_code in (400, 422)
+    # …and nothing changed: same events, still the old URL's error.
+    (same,) = client.get("/api/admin/federation/peers").json()
+    assert same["last_status"] == "error" and same["activity_count"] == 2
+
+    fixed = client.patch(path, json={"feed_url": f" {feed}new "}).json()
+    assert fixed["last_status"] == "ok" and fixed["consecutive_failures"] == 0
+    assert (fixed["id"], fixed["interval"], fixed["label"]) == (peer["id"], "hour", "Sibling Lab")
+    assert fixed["activity_count"] == 2
+
+    # At another address it may be another community, so the old name goes even
+    # if the new feed doesn't give one.
+    monkeypatch.setitem(SAMPLE_ENVELOPE, "instance_name", None)
+    moved = client.patch(path, json={"feed_url": "https://new.example.edu/feed?token=new"}).json()
+    assert moved["label"] is None
+
+
+def test_peer_name_follows_the_siblings_own(client, monkeypatch):
+    register(client)
+    monkeypatch.setattr(fed, "fetch_peer", lambda url, **kwargs: SAMPLE_ENVELOPE)
+    url = "https://sib.example.edu/api/federation/activities?token=a"
+    peer = client.post("/api/admin/federation/peers", json={"feed_url": url}).json()
+    assert peer["label"] == "Sibling Lab"
+    sync = f"/api/admin/federation/peers/{peer['id']}/sync"
+    monkeypatch.setitem(SAMPLE_ENVELOPE, "instance_name", "Oslo Physics")
+    assert client.post(sync).json()["label"] == "Oslo Physics"
+    # A feed that gives no name leaves the last known one.
+    monkeypatch.setitem(SAMPLE_ENVELOPE, "instance_name", None)
+    assert client.post(sync).json()["label"] == "Oslo Physics"
+
+
+def test_peer_notes(client, monkeypatch):
+    register(client)
+    monkeypatch.setattr(fed, "fetch_peer", lambda url, **kwargs: SAMPLE_ENVELOPE)
+    url = "https://sib.example.edu/api/federation/activities?token=a"
+    peers = "/api/admin/federation/peers"
+    peer = client.post(peers, json={"feed_url": url, "notes": " Ask Sam at the lab "}).json()
+    assert peer["notes"] == "Ask Sam at the lab"
+    path = f"{peers}/{peer['id']}"
+    # Other changes leave it alone; an empty note clears it.
+    assert client.patch(path, json={"interval": "week"}).json()["notes"] == "Ask Sam at the lab"
+    assert client.patch(path, json={"notes": ""}).json()["notes"] is None
+    assert client.patch(path, json={"notes": "x" * 501}).status_code == 422
+
+
+def test_replacing_a_paused_peers_url_does_not_sync(client, monkeypatch):
+    register(client)
+    monkeypatch.setattr(fed, "fetch_page", lambda url, **kwargs: SAMPLE_ENVELOPE)
+    url = "https://sib.example.edu/api/federation/activities?token="
+    peer = client.post("/api/admin/federation/peers", json={"feed_url": url + "a"}).json()
+    path = f"/api/admin/federation/peers/{peer['id']}"
+    client.patch(path, json={"enabled": False})
+    replaced = client.patch(path, json={"feed_url": url + "b"}).json()
+    assert replaced["enabled"] is False
+    assert replaced["last_synced_at"] == peer["last_synced_at"]
 
 
 def test_add_peer_rejects_bad_url(client):

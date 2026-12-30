@@ -126,6 +126,25 @@ def fetch_peer(feed_url: str, *, updated_since: datetime | None = None) -> dict[
     return envelope
 
 
+def check_feed(feed_url: str) -> None:
+    """Raise ValueError, with a reason fit to show, unless this URL serves a feed."""
+    try:
+        envelope = fetch_page(feed_url, updated_since=None, offset=0)
+    except httpx.HTTPStatusError as exc:
+        code = exc.response.status_code
+        if code == 403:
+            raise ValueError("the sibling refused this URL's token (HTTP 403)") from exc
+        raise ValueError(f"the sibling answered HTTP {code}") from exc
+    except ValueError as exc:  # not JSON
+        raise ValueError("this address isn't a DOCENT feed") from exc
+    except (httpx.HTTPError, httpx.InvalidURL) as exc:
+        raise ValueError(mask_feed_token(str(exc))[:500]) from exc
+    # A full sync drops whatever the feed doesn't list, so an unrelated JSON
+    # page must not pass for a feed with no activities.
+    if not isinstance(envelope, dict) or not isinstance(envelope.get("activities"), list):
+        raise ValueError("this address isn't a DOCENT feed")
+
+
 def _clean_contributors(raw: Any) -> list[dict[str, Any]]:
     """Keep only well-formed {name, orcid} entries from a peer's feed (#9)."""
     out: list[dict[str, Any]] = []
@@ -292,10 +311,10 @@ def sync_peer(
         if do_full:
             peer.last_full_synced_at = now
 
-        if not peer.label:
-            name = (envelope.get("instance_name") or "").strip()
-            if name:
-                peer.label = name[:255]
+        # Follow the sibling's own name, so a rename there shows up here.
+        name = str(envelope.get("instance_name") or "").strip()
+        if name:
+            peer.label = name[:255]
         peer.activity_count = db.scalar(
             select(func.count())
             .select_from(FederatedActivity)

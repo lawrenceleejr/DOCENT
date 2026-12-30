@@ -21,7 +21,13 @@ import {
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { IconAlertTriangle, IconInfoCircle, IconRefresh, IconTrash } from '@tabler/icons-react';
+import {
+  IconAlertTriangle,
+  IconInfoCircle,
+  IconLink,
+  IconRefresh,
+  IconTrash,
+} from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -34,6 +40,42 @@ import {
   type RegistrationSettings,
 } from '../api/types';
 import { useDateTimeFormat } from '../lib/useDateTimeFormat';
+
+const NOTE_MAX = 500;
+
+/** What went wrong for the siblings whose last sync failed, or null if none. */
+function syncErrors(peers: FederationPeer[]): string | null {
+  const failed = peers.filter((p) => p.last_status === 'error');
+  if (failed.length === 0) return null;
+  // The first line has the reason; the rest is a pointer to HTTP docs.
+  return failed
+    .map((p) => `${p.label || p.feed_url}: ${(p.last_error ?? '').split('\n')[0]}`)
+    .join('\n');
+}
+
+/** An admin's note on a sibling, saved when they leave the field. */
+function PeerNote({ peer, onSave }: { peer: FederationPeer; onSave: (notes: string) => void }) {
+  const { t } = useTranslation();
+  const [text, setText] = useState(peer.notes ?? '');
+  return (
+    <TextInput
+      size="xs"
+      w={200}
+      mt={4}
+      maxLength={NOTE_MAX}
+      aria-label={t('federationCard.noteFor', { label: peer.label || peer.feed_url })}
+      placeholder={t('federationCard.addNote')}
+      title={text || undefined}
+      value={text}
+      onChange={(e) => setText(e.currentTarget.value)}
+      onBlur={() => text.trim() !== (peer.notes ?? '') && onSave(text.trim())}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur();
+        if (e.key === 'Escape') setText(peer.notes ?? '');
+      }}
+    />
+  );
+}
 
 export function FederationCard() {
   const { t } = useTranslation();
@@ -53,8 +95,11 @@ export function FederationCard() {
   const [feedUrl, setFeedUrl] = useState('');
   const [interval, setInterval] = useState<FederationInterval>('day');
   const [tagFilter, setTagFilter] = useState<string[]>([]);
+  const [note, setNote] = useState('');
   const [rotateModalOpen, { open: openRotate, close: closeRotate }] = useDisclosure(false);
   const [preview, setPreview] = useState<FederationPeerPreview | null>(null);
+  const [replacing, setReplacing] = useState<FederationPeer | null>(null);
+  const [newFeedUrl, setNewFeedUrl] = useState('');
 
   const intervalOptions = FEDERATION_INTERVALS.map((v) => ({
     value: v,
@@ -75,6 +120,19 @@ export function FederationCard() {
       title: t('federationCard.couldNotSave'),
       message: e instanceof ApiError ? e.message : t('common.unexpectedError'),
     });
+  };
+
+  const reportSync = (synced: FederationPeer[]) => {
+    const errors = syncErrors(synced);
+    notifications.show(
+      errors
+        ? {
+            color: 'red',
+            title: t('federationCard.syncFailed'),
+            message: <Text size="sm" style={{ whiteSpace: 'pre-line', wordBreak: 'break-word' }}>{errors}</Text>,
+          }
+        : { color: 'green', message: t('federationCard.synced') },
+    );
   };
 
   // --- Section 1: publishing ---
@@ -135,15 +193,18 @@ export function FederationCard() {
         feed_url: feedUrl.trim(),
         interval,
         tag_filter: tagFilter,
+        notes: note,
       }),
-    onSuccess: () => {
+    onSuccess: (peer) => {
       setFeedUrl('');
       setInterval('day');
       setTagFilter([]);
+      setNote('');
       setPreview(null);
       invalidatePeers();
       invalidateMerged();
       notifications.show({ color: 'green', message: t('federationCard.added') });
+      if (peer.last_status === 'error') reportSync([peer]);
     },
     onError: showError,
   });
@@ -155,10 +216,10 @@ export function FederationCard() {
     }: {
       id: number;
       patch: {
-        label?: string;
         interval?: FederationInterval;
         enabled?: boolean;
         tag_filter?: string[];
+        notes?: string;
       };
     }) => api.patch<FederationPeer>(`/api/admin/federation/peers/${id}`, patch),
     onSuccess: () => {
@@ -169,23 +230,44 @@ export function FederationCard() {
     onError: showError,
   });
 
+  const replaceUrl = useMutation({
+    mutationFn: (peer: FederationPeer) =>
+      api.patch<FederationPeer>(`/api/admin/federation/peers/${peer.id}`, {
+        feed_url: newFeedUrl.trim(),
+      }),
+    // A URL that doesn't work is reported next to the field, not as a toast.
+    onSuccess: (peer) => {
+      setReplacing(null);
+      invalidatePeers();
+      invalidateMerged();
+      notifications.show({ color: 'green', message: t('federationCard.urlReplaced') });
+      if (peer.last_status === 'error' && peer.enabled) reportSync([peer]);
+    },
+  });
+  const openReplace = (peer: FederationPeer) => {
+    replaceUrl.reset();
+    setNewFeedUrl('');
+    setReplacing(peer);
+  };
+
   const syncOne = useMutation({
     mutationFn: (id: number) =>
       api.post<FederationPeer>(`/api/admin/federation/peers/${id}/sync`),
-    onSuccess: () => {
+    // The request succeeds even when the sibling couldn't be reached.
+    onSuccess: (peer) => {
       invalidatePeers();
       invalidateMerged();
-      notifications.show({ color: 'green', message: t('federationCard.synced') });
+      reportSync([peer]);
     },
     onError: showError,
   });
 
   const syncAll = useMutation({
     mutationFn: () => api.post<FederationPeer[]>('/api/admin/federation/sync'),
-    onSuccess: () => {
+    onSuccess: (synced) => {
       invalidatePeers();
       invalidateMerged();
-      notifications.show({ color: 'green', message: t('federationCard.synced') });
+      reportSync(synced);
     },
     onError: showError,
   });
@@ -223,6 +305,18 @@ export function FederationCard() {
           disabled={setPublish.isPending}
           onChange={(e) => setPublish.mutate(e.currentTarget.checked)}
         />
+
+        {publishing && (
+          <Alert
+            color={settings?.site_name ? 'blue' : 'yellow'}
+            variant="light"
+            icon={<IconInfoCircle size={16} />}
+          >
+            {settings?.site_name
+              ? t('federationCard.nameHint', { name: settings.site_name })
+              : t('federationCard.nameMissingHint')}
+          </Alert>
+        )}
 
         {publishing && feed !== '' && (
           <div>
@@ -379,6 +473,15 @@ export function FederationCard() {
         value={tagFilter}
         onChange={setTagFilter}
         clearable
+        mb="xs"
+      />
+      <TextInput
+        label={t('federationCard.noteLabel')}
+        description={t('federationCard.noteDescription')}
+        placeholder={t('federationCard.notePlaceholder')}
+        maxLength={NOTE_MAX}
+        value={note}
+        onChange={(e) => setNote(e.currentTarget.value)}
         mb="md"
       />
 
@@ -421,6 +524,11 @@ export function FederationCard() {
                   <Text size="sm" style={{ wordBreak: 'break-all' }}>
                     {peer.label || peer.feed_url}
                   </Text>
+                  <PeerNote
+                    key={peer.notes}
+                    peer={peer}
+                    onSave={(notes) => update.mutate({ id: peer.id, patch: { notes } })}
+                  />
                 </Table.Td>
                 <Table.Td>
                   <Select
@@ -503,6 +611,14 @@ export function FederationCard() {
                         <IconRefresh size={16} />
                       </ActionIcon>
                     </Tooltip>
+                    <Tooltip label={t('federationCard.replaceUrl')}>
+                      <ActionIcon aria-label={t('federationCard.replaceUrl')}
+                        variant="subtle"
+                        onClick={() => openReplace(peer)}
+                      >
+                        <IconLink size={16} />
+                      </ActionIcon>
+                    </Tooltip>
                     <Tooltip label={t('federationCard.remove')}>
                       <ActionIcon aria-label={t('federationCard.remove')}
                         color="red"
@@ -539,6 +655,61 @@ export function FederationCard() {
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
+
+      <Modal
+        opened={replacing !== null}
+        onClose={() => setReplacing(null)}
+        title={<Text fw={700}>{t('federationCard.replaceUrl')}</Text>}
+        size="lg"
+        centered
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (replacing) replaceUrl.mutate(replacing);
+          }}
+        >
+          <Stack>
+            <Text size="sm">
+              {t('federationCard.replaceUrlBody', {
+                label: replacing?.label || replacing?.feed_url,
+              })}
+            </Text>
+            <TextInput
+              label={t('federationCard.newFeedUrlLabel')}
+              placeholder={t('federationCard.feedUrlPlaceholder')}
+              data-autofocus
+              autoComplete="off"
+              value={newFeedUrl}
+              onChange={(e) => {
+                setNewFeedUrl(e.currentTarget.value);
+                replaceUrl.reset();
+              }}
+              error={
+                replaceUrl.error &&
+                t('federationCard.replaceUrlFailed', {
+                  error:
+                    replaceUrl.error instanceof ApiError
+                      ? replaceUrl.error.message
+                      : t('common.unexpectedError'),
+                })
+              }
+            />
+            <Group justify="flex-end">
+              <Button
+                variant="default"
+                onClick={() => setReplacing(null)}
+                disabled={replaceUrl.isPending}
+              >
+                {t('common.cancel')}
+              </Button>
+              <Button type="submit" loading={replaceUrl.isPending} disabled={!newFeedUrl.trim()}>
+                {t('federationCard.replaceUrl')}
+              </Button>
+            </Group>
+          </Stack>
+        </form>
+      </Modal>
     </Card>
   );
 }

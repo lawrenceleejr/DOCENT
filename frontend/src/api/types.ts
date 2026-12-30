@@ -741,6 +741,8 @@ export interface FederationPeer {
   next_sync_at: string | null;
   consecutive_failures: number;
   tag_filter: string[];
+  /** The admins' own reminder; never shared. */
+  notes: string | null;
   created_at: string;
 }
 

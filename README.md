@@ -403,7 +403,8 @@ for heavy use.
 Groups that each run DOCENT can show each other's activity. In **Admin →
 Federation**, publish your feed and share its URL privately; the token in it is
 the credential, and **Rotate token** revokes it. Paste a sibling's feed URL to
-subscribe, and DOCENT pulls it hourly, daily or weekly. Sibling events appear in
+subscribe, and DOCENT pulls it hourly, daily or weekly. If a sibling rotates its
+token, use **Replace feed URL** next to its name. Sibling events appear in
 the Events list, Map and Analysis with a badge and a link back, and every view
 can hide them.
 
