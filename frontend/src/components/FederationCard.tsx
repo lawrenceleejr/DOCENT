@@ -33,11 +33,11 @@ import {
   type FederationPeerPreview,
   type RegistrationSettings,
 } from '../api/types';
-import { useTimeFormat } from '../lib/useTimeFormat';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
 
 export function FederationCard() {
   const { t } = useTranslation();
-  const { dateTime } = useTimeFormat();
+  const { dateTime } = useDateTimeFormat();
   const queryClient = useQueryClient();
 
   const { data: settings } = useQuery({

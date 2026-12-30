@@ -27,12 +27,12 @@ import { OrcidLink } from '../components/OrcidLink';
 import { RolesEditor } from '../components/RolesEditor';
 import { VenuePicker } from '../components/VenuePicker';
 import type { TimeFormat } from '../lib/time';
-import { useTimeFormat } from '../lib/useTimeFormat';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
 
 export function ProfilePage() {
   const { t } = useTranslation();
   const { user, refresh } = useAuth();
-  const { communityFormat } = useTimeFormat();
+  const { communityTimeFormat } = useDateTimeFormat();
   const queryClient = useQueryClient();
   const [newSchoolId, setNewSchoolId] = useState<number | null>(null);
   const positionOptions = usePositionOptions();
@@ -223,7 +223,7 @@ export function ProfilePage() {
                 {
                   value: 'community',
                   label: t('timeFormat.communityDefault', {
-                    format: t(`timeFormat.${communityFormat}`),
+                    format: t(`timeFormat.${communityTimeFormat}`),
                   }),
                 },
                 { value: '24h', label: t('timeFormat.24h') },

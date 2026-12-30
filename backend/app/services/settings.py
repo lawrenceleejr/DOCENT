@@ -6,6 +6,9 @@ code closes registration); otherwise we fall back to the env-configured value.
 """
 import re
 import secrets
+from datetime import date, datetime, timezone
+from functools import cache
+from zoneinfo import ZoneInfo, available_timezones
 
 from sqlalchemy.orm import Session
 
@@ -29,6 +32,9 @@ BANNER_LEVELS = ("info", "warning", "critical")
 USER_DIRECTORY_KEY = "user_directory_visible"
 TIME_FORMAT_KEY = "time_format"
 TIME_FORMATS = ("24h", "12h")
+DATE_FORMAT_KEY = "date_format"
+DATE_FORMATS = ("YYYY-MM-DD", "DD/MM/YYYY", "MM/DD/YYYY", "DD.MM.YYYY")
+TIME_ZONE_KEY = "time_zone"
 FEDERATION_PUBLISH_KEY = "federation_publish"
 FEDERATION_PUBLISH_PLANNED_KEY = "federation_publish_planned"
 FEDERATION_TOKEN_KEY = "federation_token"
@@ -168,6 +174,39 @@ def effective_time_format(db: Session) -> str:
     override = get_setting(db, TIME_FORMAT_KEY)
     value = override if override is not None else get_settings().time_format
     return value if value in TIME_FORMATS else "24h"
+
+
+def effective_date_format(db: Session) -> str:
+    override = get_setting(db, DATE_FORMAT_KEY)
+    value = override if override is not None else get_settings().date_format
+    return value if value in DATE_FORMATS else DATE_FORMATS[0]
+
+
+@cache
+def _zone_names() -> frozenset[str]:
+    return frozenset(available_timezones())
+
+
+def is_time_zone(name: str) -> bool:
+    """A real "Region/City" zone (or UTC), not an alias like "localtime"."""
+    return name == "UTC" or ("/" in name and name in _zone_names())
+
+
+def effective_time_zone(db: Session) -> str:
+    """The community's IANA time zone, or "" while an admin hasn't set one."""
+    override = get_setting(db, TIME_ZONE_KEY)
+    value = override if override is not None else get_settings().time_zone
+    return value if is_time_zone(value) else ""
+
+
+def local_now(db: Session) -> datetime:
+    """Now on the community's clock (UTC until a time zone is set)."""
+    zone = effective_time_zone(db)
+    return datetime.now(ZoneInfo(zone) if zone else timezone.utc)
+
+
+def local_today(db: Session) -> date:
+    return local_now(db).date()
 
 
 def federation_publish_enabled(db: Session) -> bool:

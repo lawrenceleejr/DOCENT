@@ -27,6 +27,7 @@ import { GITHUB_CONTRIBUTING_URL, GITHUB_README_URL } from '../links';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Logo } from './Logo';
 import { TranslationDisclaimer } from './TranslationDisclaimer';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
 
 function ColorSchemeToggle() {
   const { t } = useTranslation();
@@ -58,6 +59,7 @@ function initials(name?: string) {
 
 export function Layout({ children }: { children: ReactNode }) {
   const { t, i18n } = useTranslation();
+  const { date } = useDateTimeFormat();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -293,7 +295,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 <span key={v.id}>
                   {i > 0 && ', '}
                   <Anchor component={Link} to={`/visits/${v.id}/edit`}>
-                    {v.title || v.venue?.name || v.visit_date}
+                    {v.title || v.venue?.name || date(v.visit_date)}
                   </Anchor>
                 </span>
               ))}

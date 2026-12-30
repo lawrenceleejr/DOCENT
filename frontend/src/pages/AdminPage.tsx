@@ -63,11 +63,14 @@ import { DbToolsCard } from '../components/DbToolsCard';
 import { FederationCard } from '../components/FederationCard';
 import { VenueFilterSelect } from '../components/VenueFilterSelect';
 import type { TimeFormat } from '../lib/time';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
+import { DATE_FORMATS, formatDate, type DateFormat } from '../lib/date';
 
 const PAGE_SIZE = 25;
 
 function RegistrationCard() {
   const { t } = useTranslation();
+  const { dateHint } = useDateTimeFormat();
   const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ['admin', 'settings'],
@@ -85,6 +88,8 @@ function RegistrationCard() {
   const [mapRadius, setMapRadius] = useState<number | string | null>(null);
   const [directoryVisible, setDirectoryVisible] = useState<boolean | null>(null);
   const [timeFormat, setTimeFormat] = useState<TimeFormat | null>(null);
+  const [dateFormat, setDateFormat] = useState<DateFormat | null>(null);
+  const [timeZone, setTimeZone] = useState<string | null>(null);
 
   const codeValue = code ?? data?.invite_code ?? '';
   const emailValue = email ?? data?.contact_email ?? '';
@@ -98,6 +103,9 @@ function RegistrationCard() {
   const mapRadiusValue = mapRadius ?? data?.map_radius_km ?? 80;
   const directoryValue = directoryVisible ?? data?.user_directory_visible ?? false;
   const timeFormatValue = timeFormat ?? data?.time_format ?? '24h';
+  const dateFormatValue = dateFormat ?? data?.date_format ?? 'YYYY-MM-DD';
+  const timeZoneValue = timeZone ?? data?.time_zone ?? '';
+  const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const save = useMutation({
     mutationFn: () =>
@@ -114,10 +122,13 @@ function RegistrationCard() {
         map_radius_km: Number(mapRadiusValue),
         user_directory_visible: directoryValue,
         time_format: timeFormatValue,
+        date_format: dateFormatValue,
+        time_zone: timeZoneValue,
       }),
     onSuccess: (updated) => {
       queryClient.setQueryData(['admin', 'settings'], updated);
       queryClient.invalidateQueries({ queryKey: ['auth', 'config'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'setup'] });
       setCode(null);
       setEmail(null);
       setName(null);
@@ -130,6 +141,8 @@ function RegistrationCard() {
       setMapRadius(null);
       setDirectoryVisible(null);
       setTimeFormat(null);
+      setDateFormat(null);
+      setTimeZone(null);
       notifications.show({ message: t('admin.settingsSaved'), color: 'green' });
     },
     onError: (e) => {
@@ -218,6 +231,17 @@ function RegistrationCard() {
           onChange={(e) => setDirectoryVisible(e.currentTarget.checked)}
         />
         <Select
+          label={t('dateFormat.adminLabel')}
+          description={t('dateFormat.adminDescription')}
+          data={DATE_FORMATS.map((f) => ({
+            value: f,
+            label: `${dateHint(f)} (${formatDate('2026-12-31', f)})`,
+          }))}
+          value={dateFormatValue}
+          onChange={(v) => setDateFormat(v as DateFormat)}
+          allowDeselect={false}
+        />
+        <Select
           label={t('timeFormat.adminLabel')}
           description={t('timeFormat.adminDescription')}
           data={[
@@ -228,6 +252,29 @@ function RegistrationCard() {
           onChange={(v) => setTimeFormat(v as TimeFormat)}
           allowDeselect={false}
         />
+        <div>
+          <Select
+            label={t('timeZone.label')}
+            description={t('timeZone.description')}
+            placeholder={t('timeZone.notSet')}
+            data={[
+              ...new Set([
+                ...Intl.supportedValuesOf('timeZone'),
+                'UTC',
+                ...(timeZoneValue ? [timeZoneValue] : []),
+              ]),
+            ]}
+            value={timeZoneValue || null}
+            onChange={(v) => setTimeZone(v ?? '')}
+            searchable
+            clearable
+          />
+          {!timeZoneValue && browserZone && (
+            <Anchor component="button" type="button" size="xs" mt={4} onClick={() => setTimeZone(browserZone)}>
+              {t('timeZone.useBrowser', { zone: browserZone })}
+            </Anchor>
+          )}
+        </div>
         <Textarea
           label={t('admin.loginMessageLabel')}
           description={t('admin.loginMessageDescription')}
@@ -308,7 +355,9 @@ function RegistrationCard() {
               mapLon === null &&
               mapRadius === null &&
               directoryVisible === null &&
-              timeFormat === null
+              timeFormat === null &&
+              dateFormat === null &&
+              timeZone === null
             }
             onClick={() => save.mutate()}
           >
@@ -587,6 +636,7 @@ function AddUserModal({
 
 export function AdminPage() {
   const { t } = useTranslation();
+  const { localDate } = useDateTimeFormat();
   const { user: me } = useAuth();
   const queryClient = useQueryClient();
   const [resetInfo, setResetInfo] = useState<{ name: string; password: string } | null>(null);
@@ -764,7 +814,7 @@ export function AdminPage() {
                   <Table.Td>
                     {user.languages_spoken.length > 0 ? user.languages_spoken.join(', ') : '—'}
                   </Table.Td>
-                  <Table.Td>{new Date(user.created_at).toLocaleDateString()}</Table.Td>
+                  <Table.Td>{localDate(user.created_at)}</Table.Td>
                   <Table.Td>
                     <Switch
                       checked={user.is_active}

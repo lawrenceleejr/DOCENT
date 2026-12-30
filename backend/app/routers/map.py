@@ -20,6 +20,7 @@ from app.schemas import (
     InstitutionPoint,
     VenuePoint,
 )
+from app.services.settings import local_today
 
 router = APIRouter(prefix="/api", tags=["map"])
 
@@ -135,7 +136,7 @@ def map_venues(
     visit_count = func.count(Visit.id).filter(Visit.status == VisitStatus.completed).label(
         "visit_count"
     )
-    visited_expr = func.coalesce(func.bool_or(Visit.visit_date <= func.current_date()), False)
+    visited_expr = func.coalesce(func.bool_or(Visit.visit_date <= local_today(db)), False)
     visited = visited_expr.label("visited")
     query = (
         select(Venue, visit_count, visited)

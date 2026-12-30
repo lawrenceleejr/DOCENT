@@ -62,7 +62,7 @@ import { FilterCard } from '../components/FilterCard';
 import { StatTile } from '../components/StatTile';
 import { VIZ_DARK, VIZ_LIGHT } from '../components/vizTheme';
 import { useEnumLabel } from '../i18n/enumLabels';
-import { toDateString } from './VisitListPage';
+import { toDateString } from '../lib/date';
 
 const RANGES = [
   { labelKey: 'rangeLast3Years', captionKey: 'rangeCaptionLast3Years', value: '3y' },

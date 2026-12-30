@@ -229,7 +229,6 @@
     "validation": {
       "pickVenue": "Elige o crea una sede",
       "dateRequired": "La fecha es obligatoria",
-      "startTimeInvalid": "Introduce una hora, por ejemplo {{example}}",
       "titleRequired": "El título es obligatorio",
       "eventTypeRequired": "El tipo de evento es obligatorio",
       "audienceRequired": "El público es obligatorio",
@@ -275,7 +274,8 @@
     "fieldHostNotes": "Notas sobre el anfitrión",
     "minSuffix": "min",
     "fieldCoPresenters": "Copresentadores",
-    "broadcastBadge": "Remoto / difusión"
+    "broadcastBadge": "Remoto / difusión",
+    "dateAtTime": "{{date}} a las {{time}}"
   },
   "enums": {
     "venueType": {
@@ -917,9 +917,7 @@
     "everyone": "Todos",
     "statusLabel": "Estado",
     "fromLabel": "Desde",
-    "fromPlaceholder": "Más antigua",
     "toLabel": "Hasta",
-    "toPlaceholder": "Más reciente",
     "venueTypeLabel": "Tipo de sede",
     "eventTypeLabel": "Tipo de evento",
     "audienceLabel": "Público",
@@ -1201,7 +1199,9 @@
     "stepInstitutions": "Importa instituciones para el mapa",
     "stepInstitutionsHint": "Carga escuelas, museos y bibliotecas cercanas (abajo) para que el mapa muestre los huecos de cobertura.",
     "stepFirstEvent": "Registra tu primer evento",
-    "stepFirstEventHint": "Registra un evento de divulgación: el panel y los informes cobran vida con el primero."
+    "stepFirstEventHint": "Registra un evento de divulgación: el panel y los informes cobran vida con el primero.",
+    "stepTimeZone": "Define tu zona horaria",
+    "stepTimeZoneHint": "Elígela abajo para que los calendarios muestren la hora correcta a quienes están en otros lugares."
   },
   "policy": {
     "notPublishedTitle": "Sin publicar",
@@ -1215,6 +1215,20 @@
     "communityDefault": "Predeterminado de la comunidad: {{format}}",
     "24h": "24 horas (14:30)",
     "12h": "12 horas (2:30 PM)",
-    "amPm": "AM o PM"
+    "amPm": "AM o PM",
+    "invalid": "Introduce una hora, por ejemplo {{example}}"
+  },
+  "dateFormat": {
+    "adminLabel": "Formato de fecha",
+    "adminDescription": "Cómo se muestran y escriben las fechas en todo el sitio. También decide si 5/11 en un CSV importado es el 5 de noviembre o el 11 de mayo.",
+    "invalid": "Introduce una fecha real con el formato {{format}}, por ejemplo {{example}}",
+    "yearLetter": "A",
+    "dayLetter": "D"
+  },
+  "timeZone": {
+    "label": "Zona horaria",
+    "description": "Dónde está tu comunidad. Decide cuándo empieza «hoy» y permite que las aplicaciones de calendario muestren la hora correcta a suscriptores de otros lugares.",
+    "notSet": "Sin definir",
+    "useBrowser": "Usar la de este ordenador: {{zone}}"
   }
 }

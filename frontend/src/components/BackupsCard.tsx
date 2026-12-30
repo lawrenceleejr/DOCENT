@@ -27,7 +27,7 @@ import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { api, ApiError, buildQuery } from '../api/client';
 import type { BackupListResponse, RestoreStatus } from '../api/types';
-import { useTimeFormat } from '../lib/useTimeFormat';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
 
 function fmtSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -49,7 +49,7 @@ type RestoreTarget = { kind: 'path'; path: string } | { kind: 'upload' };
 
 export function BackupsCard() {
   const { t, i18n } = useTranslation();
-  const { dateTime } = useTimeFormat();
+  const { dateTime } = useDateTimeFormat();
   const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ['admin', 'backups'],

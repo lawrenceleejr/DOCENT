@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Response
@@ -9,7 +9,7 @@ from app.deps import CurrentUser, DbSession
 from app.models import AudienceLevel, EventType, VenueType, Visit, VisitStatus
 from app.routers.visits import _apply_sort, _filtered_query, _parse_tags
 from app.services import reports as R
-from app.services.settings import effective_basemap
+from app.services.settings import effective_basemap, local_now
 from app.version import app_version
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
@@ -60,7 +60,7 @@ def activities_report(
     ).options(joinedload(Visit.author), joinedload(Visit.venue))
     visits = db.scalars(query).all()
 
-    generated_at = datetime.now(timezone.utc)
+    generated_at = local_now(db)
     report = R.build_report(
         visits,
         scope=scope,

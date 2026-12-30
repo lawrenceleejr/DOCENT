@@ -36,6 +36,7 @@ import { StatTile } from '../components/StatTile';
 import { VIZ_DARK, VIZ_LIGHT } from '../components/vizTheme';
 import { useEnumLabel } from '../i18n/enumLabels';
 import { buildTimeSeries, type TimeRow } from './DashboardPage';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
 
 function PublicTimePanel({
   title,
@@ -161,6 +162,7 @@ function PublicTimePanel({
 
 export function PublicImpactPage() {
   const { t } = useTranslation();
+  const { date } = useDateTimeFormat();
   const enumLabel = useEnumLabel();
   const scheme = useComputedColorScheme('dark');
   const viz = scheme === 'dark' ? VIZ_DARK : VIZ_LIGHT;
@@ -346,7 +348,7 @@ export function PublicImpactPage() {
                 {data.recent.map((a, i) => (
                   <Table.Tr key={i}>
                     <Table.Td className="tabular-nums" style={{ whiteSpace: 'nowrap' }}>
-                      {a.visit_date}
+                      {date(a.visit_date)}
                     </Table.Td>
                     <Table.Td>
                       {a.title}

@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext';
 import { AnalyticsBeacon } from './components/AnalyticsBeacon';
+import { CalendarSettings } from './components/CalendarSettings';
 import { Layout } from './components/Layout';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -68,7 +69,7 @@ function RequireAdmin() {
 
 export default function App() {
   return (
-    <>
+    <CalendarSettings>
       <AnalyticsBeacon />
       <Suspense fallback={<PageLoader full />}>
         <Routes>
@@ -101,6 +102,6 @@ export default function App() {
           </Route>
         </Routes>
       </Suspense>
-    </>
+    </CalendarSettings>
   );
 }

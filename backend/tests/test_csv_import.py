@@ -61,6 +61,32 @@ def test_parse_time(cell, expected):
     assert _parse_time(cell) == expected
 
 
+def test_time_in_the_date_column_is_kept():
+    csv = (
+        b"title,date\nA,2024-05-01 14:30\nB,5/13/2024 2:30 PM\n"
+        b"C,2024-05-02 00:00:00\nD,2024-05-03\n"
+    )
+    rows = parse_events_csv(csv).rows
+    assert [(r.visit_date, r.start_time) for r in rows] == [
+        ("2024-05-01", "14:30"),
+        ("2024-05-13", "14:30"),
+        ("2024-05-02", None),  # midnight is how spreadsheets write "just a date"
+        ("2024-05-03", None),
+    ]
+
+
+def test_ambiguous_dates_follow_the_community_date_format(client):
+    register(client)
+
+    def parsed():
+        files = {"file": ("e.csv", b"title,date\nA,5/11/2026\n", "text/csv")}
+        return client.post("/api/imports/events/parse", files=files).json()["rows"][0]["visit_date"]
+
+    assert parsed() == "2026-05-11"
+    client.patch("/api/admin/settings", json={"date_format": "DD/MM/YYYY"})
+    assert parsed() == "2026-11-05"
+
+
 def test_parse_date_ambiguous_numeric():
     from datetime import date
     # Unambiguous by value: 13 can't be a month.

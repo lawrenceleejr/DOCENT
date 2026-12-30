@@ -339,8 +339,8 @@ as all-day.
 
 **Import CSV** on the Events page brings in an existing spreadsheet or a
 **Symplectic Elements** export. DOCENT guesses the column mapping for you to
-correct, reads ambiguous dates using the file's convention, and flags any date
-it can't parse. Then you step through each row: edit it, pick the venue, and
+correct, reads ambiguous dates such as 5/11 in the community's date format (day
+first for Symplectic exports), and flags any date it can't parse. Then you step through each row: edit it, pick the venue, and
 import or skip it, with keyboard shortcuts (arrows, S, Enter). A side panel
 lists events already logged on the same day, so duplicates are easy to spot.
 Nothing is saved until you import a row.
@@ -439,8 +439,10 @@ Nothing is published until you save.
 - **Languages**: the interface is in English, Spanish, French, Traditional and
   Simplified Chinese, Vietnamese and Tagalog. Events record the language they
   were held in.
-- **Time format**: an admin picks a 24-hour (14:30) or 12-hour (2:30 PM) clock
-  for the community, and members can choose their own in their profile.
+- **Dates and times**: an admin picks the community's date format, 24- or
+  12-hour clock, and time zone. Members can choose their own clock in their
+  profile. Once the time zone is set, calendar feeds show the right time to
+  subscribers anywhere.
 - **Profiles**: members list schools attended and languages spoken. Admins can
   open a read-only directory to everyone.
 

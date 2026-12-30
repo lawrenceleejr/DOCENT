@@ -12,7 +12,6 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { DateInput } from '@mantine/dates';
 import {
   IconFileTypeCsv,
   IconFileTypePdf,
@@ -36,7 +35,9 @@ import { FilterCard } from '../components/FilterCard';
 import { StatTile } from '../components/StatTile';
 import { useEnumLabel } from '../i18n/enumLabels';
 import { IconBroadcast, IconCalendarStats, IconMapPin, IconUsers } from '@tabler/icons-react';
-import { toDateString } from './VisitListPage';
+import { toDateString } from '../lib/date';
+import { DateField } from '../components/DateField';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
 
 const PREVIEW_LIMIT = 50;
 
@@ -89,6 +90,7 @@ function MiniTable({
 
 export function ReportsPage() {
   const { t } = useTranslation();
+  const { date } = useDateTimeFormat();
   const enumLabel = useEnumLabel();
   const [scope, setScope] = useState<ReportScope>('all');
   const [status, setStatus] = useState<ReportStatusFilter>('completed');
@@ -184,19 +186,15 @@ export function ReportsPage() {
           </SimpleGrid>
 
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
-            <DateInput
+            <DateField
               label={t('reports.fromLabel')}
-              placeholder={t('reports.fromPlaceholder')}
               clearable
-              valueFormat="YYYY-MM-DD"
               value={dateFrom}
               onChange={setDateFrom}
             />
-            <DateInput
+            <DateField
               label={t('reports.toLabel')}
-              placeholder={t('reports.toPlaceholder')}
               clearable
-              valueFormat="YYYY-MM-DD"
               value={dateTo}
               onChange={setDateTo}
             />
@@ -361,7 +359,7 @@ export function ReportsPage() {
             <Table.Tbody>
               {shown.map((r, i) => (
                 <Table.Tr key={i}>
-                  <Table.Td className="tabular-nums">{r.date}</Table.Td>
+                  <Table.Td className="tabular-nums">{date(r.date)}</Table.Td>
                   <Table.Td>{r.title}</Table.Td>
                   <Table.Td>{enumLabel.eventType(r.event_type_raw)}</Table.Td>
                   <Table.Td>

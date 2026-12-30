@@ -8,22 +8,42 @@ images to GHCR (`ghcr.io/lawrenceleejr/docent-{backend,frontend,backup}`).
 
 ### Upgrading
 - No manual steps. One small database change (`users.time_format`) is applied
-  automatically on startup, and times look the same until someone picks the
-  12-hour clock.
+  automatically on startup, and dates and times look the same until an admin
+  changes their format.
+- **Set your time zone** under **Admin → Registration**. Until you do, calendar
+  feeds carry no time zone, as before, and the server's "today" is UTC's. Once
+  it is set, subscribers' existing events move to the exact time on their next
+  refresh, which only changes what people in another time zone see.
 
 ### Added
 - **Time format**: 24-hour (14:30) or 12-hour (2:30 PM), set for the community
   under **Admin → Registration** and overridable by each member in their
   profile. It applies to event times, the event form and admin timestamps. The
   default is 24-hour. On the 12-hour clock the start-time field has an AM/PM
-  switch that always shows which one you are entering. CSV exports and calendar
-  feeds are unchanged (#90).
+  switch that always shows which one you are entering (#90).
+- **Date format**: `YYYY-MM-DD` (the default), `DD/MM/YYYY`, `MM/DD/YYYY` or
+  `DD.MM.YYYY`, set for the community in the same place. Date fields spell out
+  the format they expect, and add the separators when you type only digits.
+  Exported files keep ISO dates and 24-hour times.
+- **Time zone** for the community. Calendar feeds now give each event's exact
+  time, so subscribers elsewhere see it correctly, and the map, login chart and
+  file names use the community's own "today" instead of UTC's.
+- The CSV import shows each event's start time for review, and picks it up from
+  the date column (`2024-05-01 14:30`) when there is no time column.
 
 ### Fixed
 - **The event form's start time showed AM/PM in Safari and Firefox** even on
   computers set to 24-hour time. DOCENT now draws the field itself, in the
   chosen time format, and understands `2:30 pm`, `14.30` and `14h30` when
   typed (#90).
+- **Typed dates could be saved as a different date.** `5/11/2026` was always
+  taken as May 11, `5 nov` became 2001, and 31 February became 3 March. Text
+  that isn't a real date in the community's format is now refused with an
+  explanation. Ambiguous dates in an imported CSV follow the same format.
+- Events on the same day are listed in order of start time.
+- The calendar pop-up is in the interface language, and weeks start on Sunday
+  where dates are written month first.
+- Dates on the Admin page use the same format as everywhere else.
 - **CSV imports ignored AM/PM**, so an event at `2:30 PM` was imported as
   02:30. Both 12- and 24-hour times are now read correctly. Events already
   imported this way keep the wrong time; correct them on the event's page.

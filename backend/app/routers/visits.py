@@ -35,6 +35,7 @@ from app.security import COOKIE_NAME, calendar_feed_user_id, verify_calendar_fee
 from app.services.csvsafe import safe_row
 from app.services.federation import federated_query
 from app.services.ics import CalendarEvent, build_calendar
+from app.services.settings import effective_time_zone, local_today
 
 router = APIRouter(prefix="/api/visits", tags=["visits"])
 
@@ -92,7 +93,7 @@ def _federated_item(a: FederatedActivity, label: str | None) -> ActivityListItem
     )
 
 
-def _sort_key(item: ActivityListItem, field: str):
+def _sort_key(item: ActivityListItem, field: str, descending: bool = False):
     """Sort key across mixed local/federated rows; missing values sort last in
     descending order (federated rows lack rating, etc.)."""
     if field == "people_reached":
@@ -100,7 +101,13 @@ def _sort_key(item: ActivityListItem, field: str):
     elif field == "rating":
         primary = item.rating if item.rating is not None else -1
     else:  # visit_date (and created_at, which federated rows lack)
-        primary = item.visit_date.toordinal()
+        # Within a day by start time, with untimed events last either way.
+        untimed = -1 if descending else 24 * 60
+        start = item.start_time
+        primary = (
+            item.visit_date.toordinal(),
+            start.hour * 60 + start.minute if start else untimed,
+        )
     # Tiebreak: local rows before federated on the same day, then by id.
     return (primary, 0 if item.source == "local" else 1, item.id or 0)
 
@@ -177,8 +184,17 @@ def _filtered_query(
 def _apply_sort(query, sort: str):
     field = sort.lstrip("-")
     column = SORTABLE.get(field, Visit.visit_date)
-    ordered = column.desc() if sort.startswith("-") else column.asc()
-    return query.order_by(ordered, Visit.id.desc())
+    columns = [column]
+    if column is Visit.visit_date:
+        # Within a day by start time, with untimed events last either way.
+        columns.append(Visit.start_time)
+    ordered = [
+        c.desc().nulls_last() if sort.startswith("-") and c is Visit.start_time
+        else c.desc() if sort.startswith("-")
+        else c.asc()
+        for c in columns
+    ]
+    return query.order_by(*ordered, Visit.id.desc())
 
 
 def _get_visit_or_404(visit_id: int, db) -> Visit:
@@ -294,8 +310,8 @@ def list_visits(
                 continue
             items.append(_federated_item(activity, label))
 
-    field = sort.lstrip("-")
-    items.sort(key=lambda it: _sort_key(it, field), reverse=sort.startswith("-"))
+    field, descending = sort.lstrip("-"), sort.startswith("-")
+    items.sort(key=lambda it: _sort_key(it, field, descending), reverse=descending)
     total = len(items)
     start = (page - 1) * page_size
     return VisitList(
@@ -385,7 +401,7 @@ def export_csv(
             buffer.truncate(0)
         yield buffer.getvalue()
 
-    filename = f"docent-visits-{date.today().strftime('%Y%m%d')}.csv"
+    filename = f"docent-visits-{local_today(db).strftime('%Y%m%d')}.csv"
     return StreamingResponse(
         generate(),
         media_type="text/csv",
@@ -461,8 +477,8 @@ def calendar_ics(
         )
         for v in visits
     ]
-    body = build_calendar(events, datetime.now(timezone.utc))
-    filename = f"docent-schedule-{date.today().strftime('%Y%m%d')}.ics"
+    body = build_calendar(events, datetime.now(timezone.utc), effective_time_zone(db))
+    filename = f"docent-schedule-{local_today(db).strftime('%Y%m%d')}.ics"
     return Response(
         content=body,
         media_type="text/calendar",

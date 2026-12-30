@@ -40,6 +40,7 @@ import { COLORS, coveredIcon, dotIcon, gapIcon } from '../components/mapIcons';
 const SIBLING_COLOR = '#ae3ec9';
 const siblingIcon = dotIcon(SIBLING_COLOR);
 import { useEnumLabel } from '../i18n/enumLabels';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
 
 interface Bounds {
   south: number;
@@ -203,6 +204,7 @@ function AdaptiveInstitutions({
 
 export function MapPage() {
   const { t } = useTranslation();
+  const { date } = useDateTimeFormat();
   const enumLabel = useEnumLabel();
   const navigate = useNavigate();
   const scheme = useComputedColorScheme('dark');
@@ -519,7 +521,7 @@ export function MapPage() {
                       </>
                     )}
                     <br />
-                    {f.visit_date}
+                    {date(f.visit_date)}
                     <br />
                     {t('map.popupReached', {
                       count: f.people_reached,

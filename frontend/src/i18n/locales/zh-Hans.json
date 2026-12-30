@@ -229,7 +229,6 @@
     "validation": {
       "pickVenue": "请选择或新建一个场地",
       "dateRequired": "请填写日期",
-      "startTimeInvalid": "请输入时间，例如 {{example}}",
       "titleRequired": "请填写标题",
       "eventTypeRequired": "请选择活动类型",
       "audienceRequired": "请选择受众",
@@ -275,7 +274,8 @@
     "fieldHostNotes": "接待方备注",
     "minSuffix": "分钟",
     "fieldCoPresenters": "协同讲者",
-    "broadcastBadge": "远程／广播"
+    "broadcastBadge": "远程／广播",
+    "dateAtTime": "{{date}} {{time}}"
   },
   "enums": {
     "venueType": {
@@ -917,9 +917,7 @@
     "everyone": "所有人",
     "statusLabel": "状态",
     "fromLabel": "起始日期",
-    "fromPlaceholder": "最早",
     "toLabel": "结束日期",
-    "toPlaceholder": "最晚",
     "venueTypeLabel": "场地类型",
     "eventTypeLabel": "活动类型",
     "audienceLabel": "受众",
@@ -1201,7 +1199,9 @@
     "stepInstitutions": "为地图导入机构",
     "stepInstitutionsHint": "加载附近的学校、博物馆和图书馆（见下方），地图即可显示覆盖空白。",
     "stepFirstEvent": "记录你的第一个活动",
-    "stepFirstEventHint": "记录一次科普活动——有了第一条记录，仪表盘和报告就会生动起来。"
+    "stepFirstEventHint": "记录一次科普活动——有了第一条记录，仪表盘和报告就会生动起来。",
+    "stepTimeZone": "设置时区",
+    "stepTimeZoneHint": "请在下方选择，以便日历订阅为其他地区的人显示正确的时间。"
   },
   "policy": {
     "notPublishedTitle": "未发布",
@@ -1215,6 +1215,20 @@
     "communityDefault": "社区默认：{{format}}",
     "24h": "24 小时制（14:30）",
     "12h": "12 小时制（2:30 PM）",
-    "amPm": "上午（AM）或下午（PM）"
+    "amPm": "上午（AM）或下午（PM）",
+    "invalid": "请输入时间，例如 {{example}}"
+  },
+  "dateFormat": {
+    "adminLabel": "日期格式",
+    "adminDescription": "全站显示和输入日期的方式，也决定导入的 CSV 中 5/11 是 11 月 5 日还是 5 月 11 日。",
+    "invalid": "请按 {{format}} 格式输入有效日期，例如 {{example}}",
+    "yearLetter": "Y",
+    "dayLetter": "D"
+  },
+  "timeZone": {
+    "label": "时区",
+    "description": "您的社区所在时区。它决定“今天”从何时开始，并让日历应用为其他地区的订阅者显示正确的时间。",
+    "notSet": "未设置",
+    "useBrowser": "使用此计算机的时区：{{zone}}"
   }
 }

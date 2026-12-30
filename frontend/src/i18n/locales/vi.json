@@ -229,7 +229,6 @@
     "validation": {
       "pickVenue": "Chọn hoặc tạo một địa điểm",
       "dateRequired": "Vui lòng nhập ngày",
-      "startTimeInvalid": "Nhập giờ, ví dụ {{example}}",
       "titleRequired": "Vui lòng nhập tiêu đề",
       "eventTypeRequired": "Vui lòng chọn loại sự kiện",
       "audienceRequired": "Vui lòng chọn đối tượng",
@@ -275,7 +274,8 @@
     "fieldHostNotes": "Ghi chú về người tiếp đón",
     "minSuffix": "phút",
     "fieldCoPresenters": "Đồng thuyết trình",
-    "broadcastBadge": "Từ xa / phát sóng"
+    "broadcastBadge": "Từ xa / phát sóng",
+    "dateAtTime": "{{date}} lúc {{time}}"
   },
   "enums": {
     "venueType": {
@@ -917,9 +917,7 @@
     "everyone": "Mọi người",
     "statusLabel": "Trạng thái",
     "fromLabel": "Từ",
-    "fromPlaceholder": "Sớm nhất",
     "toLabel": "Đến",
-    "toPlaceholder": "Muộn nhất",
     "venueTypeLabel": "Loại địa điểm",
     "eventTypeLabel": "Loại sự kiện",
     "audienceLabel": "Đối tượng",
@@ -1201,7 +1199,9 @@
     "stepInstitutions": "Nhập các tổ chức cho bản đồ",
     "stepInstitutionsHint": "Tải các trường học, bảo tàng, thư viện gần bạn (bên dưới) để bản đồ hiển thị các khoảng trống chưa tiếp cận.",
     "stepFirstEvent": "Ghi sự kiện đầu tiên",
-    "stepFirstEventHint": "Ghi lại một sự kiện tiếp cận cộng đồng — bảng điều khiển và báo cáo sống động ngay từ sự kiện đầu tiên."
+    "stepFirstEventHint": "Ghi lại một sự kiện tiếp cận cộng đồng — bảng điều khiển và báo cáo sống động ngay từ sự kiện đầu tiên.",
+    "stepTimeZone": "Đặt múi giờ",
+    "stepTimeZoneHint": "Chọn ở bên dưới để lịch hiển thị đúng giờ cho người ở nơi khác."
   },
   "policy": {
     "notPublishedTitle": "Chưa công bố",
@@ -1215,6 +1215,20 @@
     "communityDefault": "Mặc định của cộng đồng: {{format}}",
     "24h": "24 giờ (14:30)",
     "12h": "12 giờ (2:30 PM)",
-    "amPm": "AM hoặc PM"
+    "amPm": "AM hoặc PM",
+    "invalid": "Nhập giờ, ví dụ {{example}}"
+  },
+  "dateFormat": {
+    "adminLabel": "Định dạng ngày",
+    "adminDescription": "Cách hiển thị và nhập ngày trên toàn trang. Cũng quyết định 5/11 trong tệp CSV nhập vào là ngày 5 tháng 11 hay ngày 11 tháng 5.",
+    "invalid": "Nhập ngày hợp lệ theo dạng {{format}}, ví dụ {{example}}",
+    "yearLetter": "Y",
+    "dayLetter": "D"
+  },
+  "timeZone": {
+    "label": "Múi giờ",
+    "description": "Nơi cộng đồng của bạn hoạt động. Quyết định khi nào “hôm nay” bắt đầu và giúp ứng dụng lịch hiển thị đúng giờ cho người đăng ký ở nơi khác.",
+    "notSet": "Chưa đặt",
+    "useBrowser": "Dùng múi giờ của máy tính này: {{zone}}"
   }
 }

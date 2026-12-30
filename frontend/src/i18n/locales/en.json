@@ -229,7 +229,6 @@
     "validation": {
       "pickVenue": "Pick or create a venue",
       "dateRequired": "Date is required",
-      "startTimeInvalid": "Enter a time such as {{example}}",
       "titleRequired": "Title is required",
       "eventTypeRequired": "Event type is required",
       "audienceRequired": "Audience is required",
@@ -275,7 +274,8 @@
     "fieldHostNotes": "Host notes",
     "minSuffix": "min",
     "fieldCoPresenters": "Co-presenters",
-    "broadcastBadge": "Remote / broadcast"
+    "broadcastBadge": "Remote / broadcast",
+    "dateAtTime": "{{date}} at {{time}}"
   },
   "enums": {
     "venueType": {
@@ -917,9 +917,7 @@
     "everyone": "Everyone",
     "statusLabel": "Status",
     "fromLabel": "From",
-    "fromPlaceholder": "Earliest",
     "toLabel": "To",
-    "toPlaceholder": "Latest",
     "venueTypeLabel": "Venue type",
     "eventTypeLabel": "Event type",
     "audienceLabel": "Audience",
@@ -1201,7 +1199,9 @@
     "stepInstitutions": "Import institutions for the map",
     "stepInstitutionsHint": "Load schools, museums, and libraries near you (below) so the map can show coverage gaps.",
     "stepFirstEvent": "Log your first event",
-    "stepFirstEventHint": "Record an outreach event — the dashboard and reports come alive with the first one."
+    "stepFirstEventHint": "Record an outreach event — the dashboard and reports come alive with the first one.",
+    "stepTimeZone": "Set your time zone",
+    "stepTimeZoneHint": "Choose it below so calendar feeds show the right time to people in other places."
   },
   "policy": {
     "notPublishedTitle": "Not published",
@@ -1215,6 +1215,20 @@
     "communityDefault": "Community default: {{format}}",
     "24h": "24-hour (14:30)",
     "12h": "12-hour (2:30 PM)",
-    "amPm": "AM or PM"
+    "amPm": "AM or PM",
+    "invalid": "Enter a time such as {{example}}"
+  },
+  "dateFormat": {
+    "adminLabel": "Date format",
+    "adminDescription": "How dates are shown and typed across the site. Also decides whether 5/11 in an imported CSV is 5 November or May 11.",
+    "invalid": "Enter a real date as {{format}}, for example {{example}}",
+    "yearLetter": "Y",
+    "dayLetter": "D"
+  },
+  "timeZone": {
+    "label": "Time zone",
+    "description": "Where your community is. Decides when “today” starts, and lets calendar apps show events at the right time for subscribers elsewhere.",
+    "notSet": "Not set",
+    "useBrowser": "Use this computer’s: {{zone}}"
   }
 }

@@ -2,7 +2,7 @@ import { Autocomplete, SegmentedControl, type AutocompleteProps } from '@mantine
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clock12, formatTime, halfDay, parseTime, type HalfDay, type TimeFormat } from '../lib/time';
-import { useTimeFormat } from '../lib/useTimeFormat';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
 
 const HALF_HOURS = Array.from(
   { length: 48 },
@@ -37,9 +37,9 @@ interface TimeFieldProps extends Omit<AutocompleteProps, 'data' | 'filter' | 'va
  *
  * `value` is always 24-hour "HH:MM", whatever is on screen. Text that isn't a
  * time is passed through as typed, for the form's validation to reject. */
-export function TimeField({ value = '', onChange, onFocus, onBlur, ...props }: TimeFieldProps) {
+export function TimeField({ value = '', onChange, onFocus, onBlur, error, ...props }: TimeFieldProps) {
   const { t } = useTranslation();
-  const { format } = useTimeFormat();
+  const { timeFormat: format } = useDateTimeFormat();
   const is12h = format === '12h';
   // What is being typed; null when not editing, so the tidy value shows.
   const [draft, setDraft] = useState<string | null>(null);
@@ -58,7 +58,7 @@ export function TimeField({ value = '', onChange, onFocus, onBlur, ...props }: T
       placeholder={is12h ? 'H:MM' : 'HH:MM'}
       autoComplete="off"
       maxDropdownHeight={220}
-      rightSectionWidth={is12h ? 92 : undefined}
+      rightSectionWidth={is12h ? 72 : undefined}
       rightSectionPointerEvents="all"
       rightSection={
         is12h && (
@@ -78,6 +78,11 @@ export function TimeField({ value = '', onChange, onFocus, onBlur, ...props }: T
         )
       }
       {...props}
+      error={
+        value && !isTime && draft === null
+          ? t('timeFormat.invalid', { example: formatTime('14:30', format) })
+          : error
+      }
       data={options.map((time) => formatTime(time, format))}
       filter={({ options: all }) => all}
       value={draft ?? tidy}

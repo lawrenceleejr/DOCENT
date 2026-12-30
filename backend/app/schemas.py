@@ -9,6 +9,7 @@ MAX_TAG_LEN = 50
 MAX_LINKS = 50
 
 TimeFormat = Literal["24h", "12h"]
+DateFormat = Literal["YYYY-MM-DD", "DD/MM/YYYY", "MM/DD/YYYY", "DD.MM.YYYY"]
 
 # Kinds of external coverage a visit can link to.
 COVERAGE_CATEGORIES = (
@@ -250,6 +251,8 @@ class AuthConfig(BaseModel):
     banner_level: str
     user_directory_visible: bool
     time_format: TimeFormat
+    date_format: DateFormat
+    time_zone: str  # IANA name; empty until an admin sets it
     # Basemap tiles for the web map. An empty dark URL means "reuse the light
     # tiles"; basemap_monochrome then tells the client to grayscale (and invert
     # for dark mode) so the markers read against a flat background.
@@ -405,6 +408,7 @@ class SetupStatus(BaseModel):
 
     site_name_set: bool
     access_code_set: bool
+    time_zone_set: bool
     institutions_imported: bool
     first_event_logged: bool
 
@@ -532,6 +536,8 @@ class RegistrationSettings(BaseModel):
     banner_level: str
     user_directory_visible: bool
     time_format: TimeFormat
+    date_format: DateFormat
+    time_zone: str  # IANA name; empty until an admin sets it
     # Federation publishing: whether this instance serves its activities feed,
     # whether it also shares planned (upcoming) events, and the full feed URL
     # (incl. token) an admin hands to sibling instances.
@@ -565,6 +571,8 @@ class RegistrationSettingsUpdate(BaseModel):
     banner_level: Literal["info", "warning", "critical"] | None = None
     user_directory_visible: bool | None = None
     time_format: TimeFormat | None = None
+    date_format: DateFormat | None = None
+    time_zone: str | None = Field(default=None, max_length=64)
     federation_publish: bool | None = None
     federation_publish_planned: bool | None = None
     cf_analytics_snippet: str | None = Field(default=None, max_length=2000)

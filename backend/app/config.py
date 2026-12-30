@@ -45,6 +45,12 @@ class Settings(BaseSettings):
     # How times are shown and entered: "24h" (14:30) or "12h" (2:30 PM). Members
     # can choose their own in their profile. Admin-editable from the UI.
     time_format: str = "24h"
+    # How dates are shown and typed: YYYY-MM-DD, DD/MM/YYYY, MM/DD/YYYY or
+    # DD.MM.YYYY. Admin-editable from the UI.
+    date_format: str = "YYYY-MM-DD"
+    # The community's time zone (IANA name, e.g. "Europe/Stockholm"). Decides
+    # when "today" starts and anchors calendar feeds. Admin-editable from the UI.
+    time_zone: str = ""
     access_token_days: int = 7
     # "auto" (default): Secure flag follows the real connection (X-Forwarded-Proto
     # / scheme) so login works on plain http AND https. "true"/"false" force it.
