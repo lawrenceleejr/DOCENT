@@ -107,6 +107,8 @@ export function DateField({
               : error
           }
           disabled={disabled}
+          // Inside a dialog, Escape closes just the calendar, not the dialog too.
+          data-mantine-stop-propagation={opened || undefined}
           value={shown}
           onChange={(event) => {
             const { value: text, selectionStart } = event.currentTarget;
