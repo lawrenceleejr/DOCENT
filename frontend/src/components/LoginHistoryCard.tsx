@@ -30,6 +30,7 @@ import {
 import { api } from '../api/client';
 import type { LoginHistory } from '../api/types';
 import { VIZ_DARK, VIZ_LIGHT } from './vizTheme';
+import { useTimeFormat } from '../lib/useTimeFormat';
 
 /** Short "M/D" label for the daily x-axis. */
 function shortDate(iso: string): string {
@@ -43,6 +44,7 @@ function shortDate(iso: string): string {
  */
 export function LoginHistoryCard() {
   const { t } = useTranslation();
+  const { dateTime } = useTimeFormat();
   const [opened, { toggle }] = useDisclosure(false);
   const scheme = useComputedColorScheme('dark');
   const viz = scheme === 'dark' ? VIZ_DARK : VIZ_LIGHT;
@@ -186,7 +188,7 @@ export function LoginHistoryCard() {
                         </Table.Td>
                         <Table.Td>
                           <Text size="sm" className="tabular-nums">
-                            {new Date(entry.created_at).toLocaleString()}
+                            {dateTime(entry.created_at)}
                           </Text>
                         </Table.Td>
                       </Table.Tr>

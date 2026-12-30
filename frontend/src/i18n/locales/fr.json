@@ -229,7 +229,7 @@
     "validation": {
       "pickVenue": "Choisissez ou créez un lieu",
       "dateRequired": "La date est requise",
-      "startTimeInvalid": "Saisissez une heure, par exemple 14:30 ou 2:30 pm",
+      "startTimeInvalid": "Saisissez une heure, par exemple {{example}}",
       "titleRequired": "Le titre est requis",
       "eventTypeRequired": "Le type d'activité est requis",
       "audienceRequired": "Le public est requis",
@@ -1207,5 +1207,14 @@
     "notPublishedTitle": "Non publié",
     "notPublishedBody": "Cette instance n'a pas publié ce document.",
     "backHome": "Retour à DOCENT"
+  },
+  "timeFormat": {
+    "adminLabel": "Format de l’heure",
+    "adminDescription": "Affichage et saisie des heures sur tout le site. Chaque membre peut choisir le sien dans son profil.",
+    "profileLabel": "Format de l’heure",
+    "communityDefault": "Réglage de la communauté : {{format}}",
+    "24h": "24 heures (14:30)",
+    "12h": "12 heures (2:30 PM)",
+    "amPm": "AM ou PM"
   }
 }

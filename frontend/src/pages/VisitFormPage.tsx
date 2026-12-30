@@ -62,6 +62,7 @@ import { VenuePicker } from '../components/VenuePicker';
 import { confirmLeave, useUnsavedGuard } from '../components/useUnsavedGuard';
 import { parseTime } from '../lib/time';
 import { toDateString } from './VisitListPage';
+import { useTimeFormat } from '../lib/useTimeFormat';
 
 // Online venue types default to remote/broadcast reach on the form (#38).
 const ONLINE_VENUE_TYPES = new Set<VenueType>([
@@ -117,6 +118,7 @@ function PrivateNote() {
 
 export function VisitFormPage() {
   const { t } = useTranslation();
+  const { time } = useTimeFormat();
   const enumLabel = useEnumLabel();
   const { id } = useParams();
   const editing = id !== undefined;
@@ -179,7 +181,7 @@ export function VisitFormPage() {
       venue_id: (v) => (v !== null ? null : t('visitForm.validation.pickVenue')),
       visit_date: (v) => (v ? null : t('visitForm.validation.dateRequired')),
       start_time: (v) =>
-        !v.trim() || parseTime(v) ? null : t('visitForm.validation.startTimeInvalid'),
+        !v || parseTime(v) === v ? null : t('visitForm.validation.startTimeInvalid', { example: time('14:30') }),
       title: (v) => (v.trim().length > 0 ? null : t('visitForm.validation.titleRequired')),
       event_type: (v) => (v ? null : t('visitForm.validation.eventTypeRequired')),
       audience_levels: (v: string[]) =>
@@ -272,7 +274,7 @@ export function VisitFormPage() {
         venue_id: values.venue_id,
         status: values.status,
         visit_date: toDateString(values.visit_date!),
-        start_time: parseTime(values.start_time),
+        start_time: values.start_time || null,
         event_type: values.event_type,
         title: values.title.trim(),
         description: values.description.trim() || null,

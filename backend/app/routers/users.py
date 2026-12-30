@@ -50,6 +50,9 @@ def update_me(
     # Present-in-request (even as null) means "set it", so an ORCID can be cleared.
     if "orcid" in body.model_fields_set:
         user.orcid = body.orcid
+    # Likewise null here means "follow the instance default" again.
+    if "time_format" in body.model_fields_set:
+        user.time_format = body.time_format
     if body.languages_spoken is not None:
         user.languages_spoken = body.languages_spoken
     # Present-in-request (even as []) means "set it", so all roles can be cleared.

@@ -83,6 +83,7 @@ from app.services.settings import (
     PUBLIC_PAGE_KEY,
     SITE_NAME_KEY,
     SITE_URL_KEY,
+    TIME_FORMAT_KEY,
     USER_DIRECTORY_KEY,
     effective_banner_level,
     effective_banner_message,
@@ -96,6 +97,7 @@ from app.services.settings import (
     effective_map_radius_km,
     effective_site_name,
     effective_site_url,
+    effective_time_format,
     ensure_federation_token,
     federation_feed_url,
     federation_publish_enabled,
@@ -244,6 +246,7 @@ def _settings_out(db) -> RegistrationSettings:
         banner_message=effective_banner_message(db),
         banner_level=effective_banner_level(db),
         user_directory_visible=user_directory_visible(db),
+        time_format=effective_time_format(db),
         federation_publish=federation_publish_enabled(db),
         federation_publish_planned=federation_publish_planned_enabled(db),
         federation_feed_url=federation_feed_url(db),
@@ -300,6 +303,8 @@ def update_registration_settings(
         set_setting(db, BANNER_LEVEL_KEY, body.banner_level)
     if body.user_directory_visible is not None:
         set_setting(db, USER_DIRECTORY_KEY, "1" if body.user_directory_visible else "")
+    if body.time_format is not None:
+        set_setting(db, TIME_FORMAT_KEY, body.time_format)
     if body.basemap_light_url is not None:
         set_setting(db, BASEMAP_LIGHT_URL_KEY, body.basemap_light_url)
     if body.basemap_dark_url is not None:

@@ -62,6 +62,7 @@ import { PoliciesCard } from '../components/PoliciesCard';
 import { DbToolsCard } from '../components/DbToolsCard';
 import { FederationCard } from '../components/FederationCard';
 import { VenueFilterSelect } from '../components/VenueFilterSelect';
+import type { TimeFormat } from '../lib/time';
 
 const PAGE_SIZE = 25;
 
@@ -83,6 +84,7 @@ function RegistrationCard() {
   const [mapLon, setMapLon] = useState<number | string | null>(null);
   const [mapRadius, setMapRadius] = useState<number | string | null>(null);
   const [directoryVisible, setDirectoryVisible] = useState<boolean | null>(null);
+  const [timeFormat, setTimeFormat] = useState<TimeFormat | null>(null);
 
   const codeValue = code ?? data?.invite_code ?? '';
   const emailValue = email ?? data?.contact_email ?? '';
@@ -95,6 +97,7 @@ function RegistrationCard() {
   const mapLonValue = mapLon ?? data?.map_center_lon ?? 0;
   const mapRadiusValue = mapRadius ?? data?.map_radius_km ?? 80;
   const directoryValue = directoryVisible ?? data?.user_directory_visible ?? false;
+  const timeFormatValue = timeFormat ?? data?.time_format ?? '24h';
 
   const save = useMutation({
     mutationFn: () =>
@@ -110,6 +113,7 @@ function RegistrationCard() {
         map_center_lon: Number(mapLonValue),
         map_radius_km: Number(mapRadiusValue),
         user_directory_visible: directoryValue,
+        time_format: timeFormatValue,
       }),
     onSuccess: (updated) => {
       queryClient.setQueryData(['admin', 'settings'], updated);
@@ -125,6 +129,7 @@ function RegistrationCard() {
       setMapLon(null);
       setMapRadius(null);
       setDirectoryVisible(null);
+      setTimeFormat(null);
       notifications.show({ message: t('admin.settingsSaved'), color: 'green' });
     },
     onError: (e) => {
@@ -212,6 +217,17 @@ function RegistrationCard() {
           checked={directoryValue}
           onChange={(e) => setDirectoryVisible(e.currentTarget.checked)}
         />
+        <Select
+          label={t('timeFormat.adminLabel')}
+          description={t('timeFormat.adminDescription')}
+          data={[
+            { value: '24h', label: t('timeFormat.24h') },
+            { value: '12h', label: t('timeFormat.12h') },
+          ]}
+          value={timeFormatValue}
+          onChange={(v) => setTimeFormat(v as TimeFormat)}
+          allowDeselect={false}
+        />
         <Textarea
           label={t('admin.loginMessageLabel')}
           description={t('admin.loginMessageDescription')}
@@ -291,7 +307,8 @@ function RegistrationCard() {
               mapLat === null &&
               mapLon === null &&
               mapRadius === null &&
-              directoryVisible === null
+              directoryVisible === null &&
+              timeFormat === null
             }
             onClick={() => save.mutate()}
           >

@@ -155,6 +155,8 @@ class User(Base):
     roles: Mapped[list[dict]] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'")
     )
+    # "24h" or "12h"; null follows the instance's default.
+    time_format: Mapped[str | None] = mapped_column(String(3))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

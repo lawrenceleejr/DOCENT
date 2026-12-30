@@ -229,7 +229,7 @@
     "validation": {
       "pickVenue": "Elige o crea una sede",
       "dateRequired": "La fecha es obligatoria",
-      "startTimeInvalid": "Introduce una hora, por ejemplo 14:30 o 2:30 pm",
+      "startTimeInvalid": "Introduce una hora, por ejemplo {{example}}",
       "titleRequired": "El título es obligatorio",
       "eventTypeRequired": "El tipo de evento es obligatorio",
       "audienceRequired": "El público es obligatorio",
@@ -1207,5 +1207,14 @@
     "notPublishedTitle": "Sin publicar",
     "notPublishedBody": "Esta instancia no ha publicado este documento.",
     "backHome": "Volver a DOCENT"
+  },
+  "timeFormat": {
+    "adminLabel": "Formato de hora",
+    "adminDescription": "Cómo se muestran e introducen las horas en todo el sitio. Cada miembro puede elegir el suyo en su perfil.",
+    "profileLabel": "Formato de hora",
+    "communityDefault": "Predeterminado de la comunidad: {{format}}",
+    "24h": "24 horas (14:30)",
+    "12h": "12 horas (2:30 PM)",
+    "amPm": "AM o PM"
   }
 }

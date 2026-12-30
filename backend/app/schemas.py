@@ -8,6 +8,8 @@ MAX_TAGS = 30
 MAX_TAG_LEN = 50
 MAX_LINKS = 50
 
+TimeFormat = Literal["24h", "12h"]
+
 # Kinds of external coverage a visit can link to.
 COVERAGE_CATEGORIES = (
     "press",
@@ -247,6 +249,7 @@ class AuthConfig(BaseModel):
     banner_message: str | None
     banner_level: str
     user_directory_visible: bool
+    time_format: TimeFormat
     # Basemap tiles for the web map. An empty dark URL means "reuse the light
     # tiles"; basemap_monochrome then tells the client to grayscale (and invert
     # for dark mode) so the markers read against a flat background.
@@ -317,6 +320,8 @@ class UserOut(BaseModel):
     is_active: bool
     languages_spoken: list[str]
     roles: list[UserRole] = []
+    # This member's own clock; null follows the instance default.
+    time_format: TimeFormat | None
     created_at: datetime
 
 
@@ -345,6 +350,7 @@ class UserUpdate(BaseModel):
     orcid: str | None = Field(default=None, max_length=64)
     languages_spoken: list[str] | None = None
     roles: list[UserRole] | None = None
+    time_format: TimeFormat | None = None
     current_password: str | None = None
     new_password: str | None = Field(default=None, min_length=8, max_length=128)
 
@@ -525,6 +531,7 @@ class RegistrationSettings(BaseModel):
     banner_message: str
     banner_level: str
     user_directory_visible: bool
+    time_format: TimeFormat
     # Federation publishing: whether this instance serves its activities feed,
     # whether it also shares planned (upcoming) events, and the full feed URL
     # (incl. token) an admin hands to sibling instances.
@@ -557,6 +564,7 @@ class RegistrationSettingsUpdate(BaseModel):
     banner_message: str | None = Field(default=None, max_length=2000)
     banner_level: Literal["info", "warning", "critical"] | None = None
     user_directory_visible: bool | None = None
+    time_format: TimeFormat | None = None
     federation_publish: bool | None = None
     federation_publish_planned: bool | None = None
     cf_analytics_snippet: str | None = Field(default=None, max_length=2000)

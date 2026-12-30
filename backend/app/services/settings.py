@@ -27,6 +27,8 @@ BANNER_MESSAGE_KEY = "banner_message"
 BANNER_LEVEL_KEY = "banner_level"
 BANNER_LEVELS = ("info", "warning", "critical")
 USER_DIRECTORY_KEY = "user_directory_visible"
+TIME_FORMAT_KEY = "time_format"
+TIME_FORMATS = ("24h", "12h")
 FEDERATION_PUBLISH_KEY = "federation_publish"
 FEDERATION_PUBLISH_PLANNED_KEY = "federation_publish_planned"
 FEDERATION_TOKEN_KEY = "federation_token"
@@ -160,6 +162,12 @@ def user_directory_visible(db: Session) -> bool:
     if override is not None:
         return override == "1"
     return get_settings().user_directory_visible
+
+
+def effective_time_format(db: Session) -> str:
+    override = get_setting(db, TIME_FORMAT_KEY)
+    value = override if override is not None else get_settings().time_format
+    return value if value in TIME_FORMATS else "24h"
 
 
 def federation_publish_enabled(db: Session) -> bool:

@@ -369,3 +369,25 @@ def test_meta_positions_and_institutions(client):
     )
     assert "Planetarium Director" in client.get("/api/meta/positions").json()
     assert "Blue Ridge Observatory" in client.get("/api/meta/institutions").json()
+
+
+def test_time_format_instance_default_and_member_override(client, make_client):
+    register(client)  # first user -> admin
+    assert client.get("/api/auth/config").json()["time_format"] == "24h"
+    assert client.get("/api/auth/me").json()["time_format"] is None
+
+    saved = client.patch("/api/admin/settings", json={"time_format": "12h"})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["time_format"] == "12h"
+    assert client.get("/api/auth/config").json()["time_format"] == "12h"
+
+    member = make_client()
+    register(member, email="member@example.org")
+    assert member.patch("/api/admin/settings", json={"time_format": "24h"}).status_code == 403
+    assert member.patch("/api/users/me", json={"time_format": "24h"}).json()["time_format"] == "24h"
+    # Saving something else leaves it alone; an explicit null follows the instance again.
+    assert member.patch("/api/users/me", json={"name": "New"}).json()["time_format"] == "24h"
+    assert member.patch("/api/users/me", json={"time_format": None}).json()["time_format"] is None
+
+    assert member.patch("/api/users/me", json={"time_format": "am"}).status_code == 422
+    assert client.patch("/api/admin/settings", json={"time_format": "am"}).status_code == 422

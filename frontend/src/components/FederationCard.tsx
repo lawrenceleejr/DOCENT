@@ -33,9 +33,11 @@ import {
   type FederationPeerPreview,
   type RegistrationSettings,
 } from '../api/types';
+import { useTimeFormat } from '../lib/useTimeFormat';
 
 export function FederationCard() {
   const { t } = useTranslation();
+  const { dateTime } = useTimeFormat();
   const queryClient = useQueryClient();
 
   const { data: settings } = useQuery({
@@ -457,7 +459,7 @@ export function FederationCard() {
                 <Table.Td>
                   <Text size="sm" c="dimmed">
                     {peer.last_synced_at
-                      ? new Date(peer.last_synced_at).toLocaleString()
+                      ? dateTime(peer.last_synced_at)
                       : t('federationCard.never')}
                   </Text>
                 </Table.Td>
@@ -466,7 +468,7 @@ export function FederationCard() {
                     {!peer.enabled
                       ? t('federationCard.paused')
                       : peer.next_sync_at
-                        ? new Date(peer.next_sync_at).toLocaleString()
+                        ? dateTime(peer.next_sync_at)
                         : t('federationCard.soon')}
                   </Text>
                 </Table.Td>

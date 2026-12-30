@@ -229,7 +229,7 @@
     "validation": {
       "pickVenue": "请选择或新建一个场地",
       "dateRequired": "请填写日期",
-      "startTimeInvalid": "请输入时间，例如 14:30 或 2:30 pm",
+      "startTimeInvalid": "请输入时间，例如 {{example}}",
       "titleRequired": "请填写标题",
       "eventTypeRequired": "请选择活动类型",
       "audienceRequired": "请选择受众",
@@ -1207,5 +1207,14 @@
     "notPublishedTitle": "未发布",
     "notPublishedBody": "本实例尚未发布该文件。",
     "backHome": "返回 DOCENT"
+  },
+  "timeFormat": {
+    "adminLabel": "时间格式",
+    "adminDescription": "全站显示和输入时间的方式。成员可在个人资料中自行选择。",
+    "profileLabel": "时间格式",
+    "communityDefault": "社区默认：{{format}}",
+    "24h": "24 小时制（14:30）",
+    "12h": "12 小时制（2:30 PM）",
+    "amPm": "上午（AM）或下午（PM）"
   }
 }

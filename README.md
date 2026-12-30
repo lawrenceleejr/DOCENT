@@ -439,6 +439,8 @@ Nothing is published until you save.
 - **Languages**: the interface is in English, Spanish, French, Traditional and
   Simplified Chinese, Vietnamese and Tagalog. Events record the language they
   were held in.
+- **Time format**: an admin picks a 24-hour (14:30) or 12-hour (2:30 PM) clock
+  for the community, and members can choose their own in their profile.
 - **Profiles**: members list schools attended and languages spoken. Admins can
   open a read-only directory to everyone.
 

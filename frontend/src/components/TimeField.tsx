@@ -1,22 +1,25 @@
-import { Autocomplete, type AutocompleteProps, type ComboboxItem } from '@mantine/core';
-import { parseTime } from '../lib/time';
+import { Autocomplete, SegmentedControl, type AutocompleteProps } from '@mantine/core';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { clock12, formatTime, halfDay, parseTime, type HalfDay, type TimeFormat } from '../lib/time';
+import { useTimeFormat } from '../lib/useTimeFormat';
 
 const HALF_HOURS = Array.from(
   { length: 48 },
   (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`,
 );
+const DAYTIME = HALF_HOURS.filter((time) => time >= '07:00' && time <= '21:30');
+const DAYTIME_FIRST = [...DAYTIME, ...HALF_HOURS.filter((time) => !DAYTIME.includes(time))];
 
-/** Before anything is typed (or once a time is complete) offer the daytime
- * hours; while typing, offer the half hours that match so far. */
-function suggest(search: string): string[] {
-  const typed = search.trim();
-  if (!typed || /^\d{2}:\d{2}$/.test(typed)) {
-    return HALF_HOURS.filter((v) => v >= '07:00' && v <= '21:30');
-  }
-  const parsed = parseTime(typed);
-  return HALF_HOURS.filter(
-    (v) => v === parsed || v.startsWith(typed) || v.replace(/^0/, '').startsWith(typed),
-  );
+/** The half hours that match what has been typed so far, daytime first. */
+function matching(text: string, parsed: string | null, format: TimeFormat): string[] {
+  const typed = text.toLowerCase().replace(/\s+/g, '');
+  return DAYTIME_FIRST.filter((time) => {
+    const label = formatTime(time, format).toLowerCase().replace(' ', '');
+    return (
+      time === parsed || label.startsWith(typed) || label.replace(/^0/, '').startsWith(typed)
+    );
+  });
 }
 
 interface TimeFieldProps extends Omit<AutocompleteProps, 'data' | 'filter' | 'value' | 'onChange'> {
@@ -24,29 +27,73 @@ interface TimeFieldProps extends Omit<AutocompleteProps, 'data' | 'filter' | 'va
   onChange?: (value: string) => void;
 }
 
-/** A 24-hour time field that looks the same everywhere. The browser's own
- * `<input type="time">` picks 12- or 24-hour by its own rules, which Safari and
- * Firefox get wrong for many locales, and a page can't override it (#90).
+/** A time field DOCENT draws itself, in the reader's chosen clock. The
+ * browser's own `<input type="time">` picks 12- or 24-hour by its own rules,
+ * which Safari and Firefox get wrong for many locales, and a page can't
+ * override it (#90).
  *
- * `value` is the text as typed until the field loses focus, when it is tidied
- * to "HH:MM"; run it through `parseTime` before validating or saving. */
-export function TimeField({ value = '', onChange, onBlur, ...props }: TimeFieldProps) {
+ * On the 12-hour clock an AM/PM switch sits inside the field and always shows
+ * which one the time is, including while it is being typed.
+ *
+ * `value` is always 24-hour "HH:MM", whatever is on screen. Text that isn't a
+ * time is passed through as typed, for the form's validation to reject. */
+export function TimeField({ value = '', onChange, onFocus, onBlur, ...props }: TimeFieldProps) {
+  const { t } = useTranslation();
+  const { format } = useTimeFormat();
+  const is12h = format === '12h';
+  // What is being typed; null when not editing, so the tidy value shows.
+  const [draft, setDraft] = useState<string | null>(null);
+  // The AM/PM the person settled on, for times typed without one. Until they
+  // do, a bare time means the daytime one: 7-11 AM, 12-6 PM.
+  const [half, setHalf] = useState<HalfDay | null>(null);
+
+  const isTime = parseTime(value) === value;
+  const parse = (text: string) => parseTime(text, is12h ? (half ?? 'daytime') : undefined);
+  const tidy = isTime ? (is12h ? clock12(value) : value) : value;
+  const shown = draft ?? tidy;
+  const options = !shown || shown === tidy ? DAYTIME : matching(shown, parse(shown), format);
+
   return (
     <Autocomplete
-      placeholder="HH:MM"
+      placeholder={is12h ? 'H:MM' : 'HH:MM'}
       autoComplete="off"
       maxDropdownHeight={220}
+      rightSectionWidth={is12h ? 92 : undefined}
+      rightSectionPointerEvents="all"
+      rightSection={
+        is12h && (
+          <SegmentedControl
+            size="xs"
+            aria-label={t('timeFormat.amPm')}
+            data={['AM', 'PM']}
+            value={isTime ? halfDay(value) : (half ?? '')}
+            onChange={(next) => {
+              setHalf(next as HalfDay);
+              setDraft(null);
+              if (isTime) onChange?.(parseTime(`${clock12(value)} ${next}`)!);
+            }}
+          />
+        )
+      }
       {...props}
-      data={HALF_HOURS}
-      filter={({ options, search }) => {
-        const shown = new Set(suggest(search));
-        return (options as ComboboxItem[]).filter((o) => shown.has(o.value));
+      data={options.map((time) => formatTime(time, format))}
+      filter={({ options: all }) => all}
+      value={shown}
+      onChange={(text) => {
+        setDraft(text);
+        if (!text.trim()) setHalf(null);
+        onChange?.(parse(text) ?? text.trim());
       }}
-      value={value}
-      onChange={onChange}
+      onOptionSubmit={() => setHalf(null)}
+      onFocus={(event) => {
+        // Keep an evening or early time's AM/PM when its digits are edited.
+        if (isTime && halfDay(value) !== halfDay(parseTime(clock12(value), 'daytime')!)) {
+          setHalf(halfDay(value));
+        }
+        onFocus?.(event);
+      }}
       onBlur={(event) => {
-        const tidy = parseTime(value);
-        if (tidy && tidy !== value) onChange?.(tidy);
+        setDraft(null);
         onBlur?.(event);
       }}
     />

@@ -229,7 +229,7 @@
     "validation": {
       "pickVenue": "Chọn hoặc tạo một địa điểm",
       "dateRequired": "Vui lòng nhập ngày",
-      "startTimeInvalid": "Nhập giờ, ví dụ 14:30 hoặc 2:30 pm",
+      "startTimeInvalid": "Nhập giờ, ví dụ {{example}}",
       "titleRequired": "Vui lòng nhập tiêu đề",
       "eventTypeRequired": "Vui lòng chọn loại sự kiện",
       "audienceRequired": "Vui lòng chọn đối tượng",
@@ -1207,5 +1207,14 @@
     "notPublishedTitle": "Chưa công bố",
     "notPublishedBody": "Phiên bản cài đặt này chưa công bố tài liệu đó.",
     "backHome": "Quay lại DOCENT"
+  },
+  "timeFormat": {
+    "adminLabel": "Định dạng giờ",
+    "adminDescription": "Cách hiển thị và nhập giờ trên toàn trang. Thành viên có thể tự chọn trong hồ sơ của mình.",
+    "profileLabel": "Định dạng giờ",
+    "communityDefault": "Mặc định của cộng đồng: {{format}}",
+    "24h": "24 giờ (14:30)",
+    "12h": "12 giờ (2:30 PM)",
+    "amPm": "AM hoặc PM"
   }
 }

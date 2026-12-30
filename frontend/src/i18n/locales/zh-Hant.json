@@ -229,7 +229,7 @@
     "validation": {
       "pickVenue": "請選擇或建立一個場地",
       "dateRequired": "請填寫日期",
-      "startTimeInvalid": "請輸入時間，例如 14:30 或 2:30 pm",
+      "startTimeInvalid": "請輸入時間，例如 {{example}}",
       "titleRequired": "請填寫標題",
       "eventTypeRequired": "請選擇活動類型",
       "audienceRequired": "請選擇對象",
@@ -1207,5 +1207,14 @@
     "notPublishedTitle": "未發布",
     "notPublishedBody": "本執行個體尚未發布該文件。",
     "backHome": "返回 DOCENT"
+  },
+  "timeFormat": {
+    "adminLabel": "時間格式",
+    "adminDescription": "全站顯示和輸入時間的方式。成員可在個人資料中自行選擇。",
+    "profileLabel": "時間格式",
+    "communityDefault": "社群預設：{{format}}",
+    "24h": "24 小時制（14:30）",
+    "12h": "12 小時制（2:30 PM）",
+    "amPm": "上午（AM）或下午（PM）"
   }
 }

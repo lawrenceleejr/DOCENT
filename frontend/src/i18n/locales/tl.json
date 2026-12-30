@@ -229,7 +229,7 @@
     "validation": {
       "pickVenue": "Pumili o gumawa ng venue",
       "dateRequired": "Kinakailangan ang petsa",
-      "startTimeInvalid": "Maglagay ng oras, halimbawa 14:30 o 2:30 pm",
+      "startTimeInvalid": "Maglagay ng oras, halimbawa {{example}}",
       "titleRequired": "Kinakailangan ang pamagat",
       "eventTypeRequired": "Kinakailangan ang uri ng event",
       "audienceRequired": "Kinakailangan ang audience",
@@ -1207,5 +1207,14 @@
     "notPublishedTitle": "Hindi nakalathala",
     "notPublishedBody": "Hindi inilathala ng instance na ito ang dokumentong ito.",
     "backHome": "Bumalik sa DOCENT"
+  },
+  "timeFormat": {
+    "adminLabel": "Format ng oras",
+    "adminDescription": "Kung paano ipinapakita at inilalagay ang oras sa buong site. Maaaring pumili ang bawat miyembro ng sarili nilang format sa kanilang profile.",
+    "profileLabel": "Format ng oras",
+    "communityDefault": "Default ng komunidad: {{format}}",
+    "24h": "24-oras (14:30)",
+    "12h": "12-oras (2:30 PM)",
+    "amPm": "AM o PM"
   }
 }

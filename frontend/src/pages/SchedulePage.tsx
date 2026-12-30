@@ -47,8 +47,10 @@ import { FilterCard } from '../components/FilterCard';
 import { filterParams, visitFilterChips, type VisitFilters } from '../components/filters';
 import { useEnumLabel } from '../i18n/enumLabels';
 import { toDateString, VisitCard } from './VisitListPage';
+import { useTimeFormat } from '../lib/useTimeFormat';
 
 export function SchedulePage() {
+  const { time } = useTimeFormat();
   const { t } = useTranslation();
   const enumLabel = useEnumLabel();
   const { user } = useAuth();
@@ -304,7 +306,7 @@ export function SchedulePage() {
                     )}
                   </Group>
                 </Table.Td>
-                <Table.Td>{it.start_time ? it.start_time.slice(0, 5) : '—'}</Table.Td>
+                <Table.Td>{it.start_time ? time(it.start_time) : '—'}</Table.Td>
                 <Table.Td>
                   {isLocal ? (
                     <Anchor component={Link} to={`/visits/${it.id}`}>

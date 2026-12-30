@@ -20,6 +20,7 @@ import { useAuth } from '../auth/AuthContext';
 import { OrcidLink } from '../components/OrcidLink';
 import { QueryState } from '../components/QueryState';
 import { useEnumLabel } from '../i18n/enumLabels';
+import { useTimeFormat } from '../lib/useTimeFormat';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -33,6 +34,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 export function VisitDetailPage() {
+  const { time } = useTimeFormat();
   const { t } = useTranslation();
   const enumLabel = useEnumLabel();
   const { id } = useParams();
@@ -87,7 +89,7 @@ export function VisitDetailPage() {
           </Group>
           <Text c="dimmed">
             {visit.visit_date}
-            {visit.start_time ? ` at ${visit.start_time.slice(0, 5)}` : ''} ·{' '}
+            {visit.start_time ? ` at ${time(visit.start_time)}` : ''} ·{' '}
             <Anchor component={Link} to={`/venues/${visit.venue.id}`}>
               {visit.venue.name}
             </Anchor>

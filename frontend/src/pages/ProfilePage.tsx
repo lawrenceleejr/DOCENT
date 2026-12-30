@@ -7,6 +7,7 @@ import {
   Group,
   MultiSelect,
   PasswordInput,
+  Select,
   Stack,
   Text,
   TextInput,
@@ -25,10 +26,13 @@ import { useAuth } from '../auth/AuthContext';
 import { OrcidLink } from '../components/OrcidLink';
 import { RolesEditor } from '../components/RolesEditor';
 import { VenuePicker } from '../components/VenuePicker';
+import type { TimeFormat } from '../lib/time';
+import { useTimeFormat } from '../lib/useTimeFormat';
 
 export function ProfilePage() {
   const { t } = useTranslation();
   const { user, refresh } = useAuth();
+  const { communityFormat } = useTimeFormat();
   const queryClient = useQueryClient();
   const [newSchoolId, setNewSchoolId] = useState<number | null>(null);
   const positionOptions = usePositionOptions();
@@ -63,6 +67,7 @@ export function ProfilePage() {
       orcid: user?.orcid ?? '',
       languages_spoken: user?.languages_spoken ?? [],
       roles: user?.roles ?? [],
+      time_format: (user?.time_format ?? 'community') as TimeFormat | 'community',
     },
     validate: { name: (v) => (v.trim().length > 0 ? null : t('profile.validation.nameRequired')) },
   });
@@ -83,6 +88,7 @@ export function ProfilePage() {
       orcid: string;
       languages_spoken: string[];
       roles: UserRole[];
+      time_format: TimeFormat | 'community';
     }) =>
       api.patch<User>('/api/users/me', {
         name: values.name.trim(),
@@ -90,6 +96,7 @@ export function ProfilePage() {
         position: values.position.trim(),
         orcid: values.orcid.trim(),
         languages_spoken: values.languages_spoken,
+        time_format: values.time_format === 'community' ? null : values.time_format,
         // Drop blank rows and trim; the backend cleans again defensively.
         roles: values.roles
           .map((r) => ({
@@ -209,6 +216,21 @@ export function ProfilePage() {
               clearable
               data={LANGUAGES}
               {...profileForm.getInputProps('languages_spoken')}
+            />
+            <Select
+              label={t('timeFormat.profileLabel')}
+              data={[
+                {
+                  value: 'community',
+                  label: t('timeFormat.communityDefault', {
+                    format: t(`timeFormat.${communityFormat}`),
+                  }),
+                },
+                { value: '24h', label: t('timeFormat.24h') },
+                { value: '12h', label: t('timeFormat.12h') },
+              ]}
+              allowDeselect={false}
+              {...profileForm.getInputProps('time_format')}
             />
             <div>
               <Text size="sm" fw={500}>

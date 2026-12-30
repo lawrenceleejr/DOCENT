@@ -229,7 +229,7 @@
     "validation": {
       "pickVenue": "Pick or create a venue",
       "dateRequired": "Date is required",
-      "startTimeInvalid": "Enter a time such as 14:30 or 2:30 pm",
+      "startTimeInvalid": "Enter a time such as {{example}}",
       "titleRequired": "Title is required",
       "eventTypeRequired": "Event type is required",
       "audienceRequired": "Audience is required",
@@ -1207,5 +1207,14 @@
     "notPublishedTitle": "Not published",
     "notPublishedBody": "This instance has not published this document.",
     "backHome": "Back to DOCENT"
+  },
+  "timeFormat": {
+    "adminLabel": "Time format",
+    "adminDescription": "How times are shown and entered across the site. Members can choose their own in their profile.",
+    "profileLabel": "Time format",
+    "communityDefault": "Community default: {{format}}",
+    "24h": "24-hour (14:30)",
+    "12h": "12-hour (2:30 PM)",
+    "amPm": "AM or PM"
   }
 }

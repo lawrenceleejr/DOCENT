@@ -27,6 +27,7 @@ import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { api, ApiError, buildQuery } from '../api/client';
 import type { BackupListResponse, RestoreStatus } from '../api/types';
+import { useTimeFormat } from '../lib/useTimeFormat';
 
 function fmtSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -48,6 +49,7 @@ type RestoreTarget = { kind: 'path'; path: string } | { kind: 'upload' };
 
 export function BackupsCard() {
   const { t, i18n } = useTranslation();
+  const { dateTime } = useTimeFormat();
   const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ['admin', 'backups'],
@@ -179,7 +181,7 @@ export function BackupsCard() {
         <Trans
           i18nKey="backupsCard.description"
           values={{
-            lastBackup: lastAt ? lastAt.toLocaleString() : t('backupsCard.noBackupYet'),
+            lastBackup: lastAt ? dateTime(lastAt) : t('backupsCard.noBackupYet'),
             count: data?.count ?? 0,
             size: fmtSize(data?.total_size_bytes ?? 0),
           }}
@@ -236,7 +238,7 @@ export function BackupsCard() {
                     {b.tier}
                   </Badge>
                 </Table.Td>
-                <Table.Td>{new Date(b.modified_at).toLocaleString()}</Table.Td>
+                <Table.Td>{dateTime(b.modified_at)}</Table.Td>
                 <Table.Td ta="right" className="tabular-nums">
                   {fmtSize(b.size_bytes)}
                 </Table.Td>

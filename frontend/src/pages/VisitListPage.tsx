@@ -43,11 +43,13 @@ import {
 import { useAuth } from '../auth/AuthContext';
 import { filterParams, visitFilterChips, type VisitFilters } from '../components/filters';
 import { useEnumLabel } from '../i18n/enumLabels';
+import { useTimeFormat } from '../lib/useTimeFormat';
 
 const PAGE_SIZE = 25;
 
 export function VisitListPage() {
   const { t } = useTranslation();
+  const { time } = useTimeFormat();
   const enumLabel = useEnumLabel();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -318,7 +320,7 @@ export function VisitListPage() {
               >
                 <Table.Td>
                   {it.visit_date}
-                  {it.start_time ? ` ${it.start_time.slice(0, 5)}` : ''}
+                  {it.start_time ? ` ${time(it.start_time)}` : ''}
                 </Table.Td>
                 <Table.Td>
                   {!isLocal ? (
@@ -477,6 +479,7 @@ export function VisitStatusBadge({ visit }: { visit: Visit }) {
 
 export function VisitCard({ item, onClick }: { item: ActivityListItem; onClick?: () => void }) {
   const { t } = useTranslation();
+  const { time } = useTimeFormat();
   const enumLabel = useEnumLabel();
   const isLocal = item.source === 'local';
   return (
@@ -524,7 +527,7 @@ export function VisitCard({ item, onClick }: { item: ActivityListItem; onClick?:
       </Group>
       <Text size="sm" c="dimmed" mt={4}>
         {item.visit_date}
-        {item.start_time ? ` · ${item.start_time.slice(0, 5)}` : ''}
+        {item.start_time ? ` · ${time(item.start_time)}` : ''}
       </Text>
       <Text size="sm" mt={2}>
         {item.venue?.name}
