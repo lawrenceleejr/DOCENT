@@ -369,3 +369,68 @@ def test_meta_positions_and_institutions(client):
     )
     assert "Planetarium Director" in client.get("/api/meta/positions").json()
     assert "Blue Ridge Observatory" in client.get("/api/meta/institutions").json()
+
+
+def test_time_format_instance_default_and_member_override(client, make_client):
+    register(client)  # first user -> admin
+    assert client.get("/api/auth/config").json()["time_format"] == "24h"
+    assert client.get("/api/auth/me").json()["time_format"] is None
+
+    saved = client.patch("/api/admin/settings", json={"time_format": "12h"})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["time_format"] == "12h"
+    assert client.get("/api/auth/config").json()["time_format"] == "12h"
+
+    member = make_client()
+    register(member, email="member@example.org")
+    assert member.patch("/api/admin/settings", json={"time_format": "24h"}).status_code == 403
+    assert member.patch("/api/users/me", json={"time_format": "24h"}).json()["time_format"] == "24h"
+    # Saving something else leaves it alone; an explicit null follows the instance again.
+    assert member.patch("/api/users/me", json={"name": "New"}).json()["time_format"] == "24h"
+    assert member.patch("/api/users/me", json={"time_format": None}).json()["time_format"] is None
+
+    assert member.patch("/api/users/me", json={"time_format": "am"}).status_code == 422
+    assert client.patch("/api/admin/settings", json={"time_format": "am"}).status_code == 422
+
+
+def test_date_format_and_time_zone_settings(client):
+    register(client)
+    config = client.get("/api/auth/config").json()
+    assert (config["date_format"], config["time_zone"]) == ("YYYY-MM-DD", "")
+
+    saved = client.patch(
+        "/api/admin/settings",
+        json={"date_format": "DD/MM/YYYY", "time_zone": "America/New_York"},
+    ).json()
+    assert (saved["date_format"], saved["time_zone"]) == ("DD/MM/YYYY", "America/New_York")
+    config = client.get("/api/auth/config").json()
+    assert (config["date_format"], config["time_zone"]) == ("DD/MM/YYYY", "America/New_York")
+
+    for bad in ({"date_format": "D/M/Y"}, {"time_zone": "Mars/Olympus"}, {"time_zone": "../etc"}):
+        assert client.patch("/api/admin/settings", json=bad).status_code == 422
+    # The login chart groups by the community's day in SQL.
+    assert client.get("/api/admin/login-history").status_code == 200
+
+
+def test_today_is_the_communitys_day(client, monkeypatch):
+    from datetime import datetime, timezone
+
+    from app.services import settings
+    from tests.conftest import create_venue, create_visit
+
+    class LateEvening(datetime):
+        @classmethod
+        def now(cls, tz=None):  # 9 pm on Jan 9 in New York, already Jan 10 in UTC
+            return datetime(2026, 1, 10, 2, 0, tzinfo=timezone.utc).astimezone(tz)
+
+    monkeypatch.setattr(settings, "datetime", LateEvening)
+    register(client)
+    venue = create_venue(client, latitude=40.0, longitude=-74.0)
+    create_visit(client, venue["id"], visit_date="2026-01-10", status="planned")
+
+    def visited():
+        return client.get("/api/map/venues").json()[0]["visited"]
+
+    assert visited() is True  # no time zone yet: UTC
+    client.patch("/api/admin/settings", json={"time_zone": "America/New_York"})
+    assert visited() is False  # tomorrow's event hasn't happened

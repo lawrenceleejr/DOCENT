@@ -1,5 +1,7 @@
 import time
 
+import pytest
+
 from tests.conftest import VISIT, create_venue, create_visit, register
 
 
@@ -705,6 +707,9 @@ def test_admin_setup_status(client):
     s = client.get("/api/admin/setup").json()
     assert s["first_event_logged"] is False and s["institutions_imported"] is False
     assert s["access_code_set"] is True  # tests run with an invite code configured
+    assert s["time_zone_set"] is False
+    client.patch("/api/admin/settings", json={"time_zone": "Europe/Stockholm"})
+    assert client.get("/api/admin/setup").json()["time_zone_set"] is True
 
     venue = create_venue(client)
     create_visit(client, venue["id"])
@@ -802,3 +807,18 @@ def test_attributed_visit_counts_toward_the_colleagues_profile(client, make_clie
 
     mine = client.get(f"/api/users/{admin['id']}/profile").json()
     assert mine["total_visits"] == 0
+
+
+@pytest.mark.parametrize("merged", [False, True])  # the SQL and the federated path sort alike
+def test_same_day_events_sort_by_start_time(client, merged):
+    register(client)
+    venue = create_venue(client)
+    for title, start in [("late", "15:00"), ("untimed", None), ("early", "09:00")]:
+        create_visit(client, venue["id"], title=title, start_time=start)
+
+    def titles(sort):
+        params = {"sort": sort, "include_federated": merged}
+        return [i["title"] for i in client.get("/api/visits", params=params).json()["items"]]
+
+    assert titles("visit_date") == ["early", "late", "untimed"]
+    assert titles("-visit_date") == ["late", "early", "untimed"]

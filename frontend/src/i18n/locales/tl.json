@@ -274,7 +274,8 @@
     "fieldHostNotes": "Mga tala tungkol sa host",
     "minSuffix": "min",
     "fieldCoPresenters": "Mga co-presenter",
-    "broadcastBadge": "Remote / broadcast"
+    "broadcastBadge": "Remote / broadcast",
+    "dateAtTime": "{{date}} nang {{time}}"
   },
   "enums": {
     "venueType": {
@@ -916,9 +917,7 @@
     "everyone": "Lahat",
     "statusLabel": "Status",
     "fromLabel": "Mula",
-    "fromPlaceholder": "Pinakaaga",
     "toLabel": "Hanggang",
-    "toPlaceholder": "Pinakahuli",
     "venueTypeLabel": "Uri ng venue",
     "eventTypeLabel": "Uri ng event",
     "audienceLabel": "Audience",
@@ -1200,11 +1199,36 @@
     "stepInstitutions": "Mag-import ng mga institusyon para sa mapa",
     "stepInstitutionsHint": "I-load ang mga paaralan, museo, at aklatan malapit sa iyo (sa ibaba) para maipakita ng mapa ang mga puwang sa saklaw.",
     "stepFirstEvent": "I-log ang iyong unang event",
-    "stepFirstEventHint": "Magtala ng outreach event — mabubuhay ang dashboard at mga report sa una pa lang."
+    "stepFirstEventHint": "Magtala ng outreach event — mabubuhay ang dashboard at mga report sa una pa lang.",
+    "stepTimeZone": "Itakda ang iyong time zone",
+    "stepTimeZoneHint": "Piliin ito sa ibaba para maipakita ng mga kalendaryo ang tamang oras sa mga nasa ibang lugar."
   },
   "policy": {
     "notPublishedTitle": "Hindi nakalathala",
     "notPublishedBody": "Hindi inilathala ng instance na ito ang dokumentong ito.",
     "backHome": "Bumalik sa DOCENT"
+  },
+  "timeFormat": {
+    "adminLabel": "Format ng oras",
+    "adminDescription": "Kung paano ipinapakita at inilalagay ang oras sa buong site. Maaaring pumili ang bawat miyembro ng sarili nilang format sa kanilang profile.",
+    "profileLabel": "Format ng oras",
+    "communityDefault": "Default ng komunidad: {{format}}",
+    "24h": "24-oras (14:30)",
+    "12h": "12-oras (2:30 PM)",
+    "amPm": "AM o PM",
+    "invalid": "Maglagay ng oras, halimbawa {{example}}"
+  },
+  "dateFormat": {
+    "adminLabel": "Format ng petsa",
+    "adminDescription": "Kung paano ipinapakita at tina-type ang mga petsa sa buong site. Ito rin ang nagpapasya kung ang 5/11 sa in-import na CSV ay Nobyembre 5 o Mayo 11.",
+    "invalid": "Maglagay ng totoong petsa bilang {{format}}, halimbawa {{example}}",
+    "yearLetter": "Y",
+    "dayLetter": "D"
+  },
+  "timeZone": {
+    "label": "Time zone",
+    "description": "Kung nasaan ang iyong komunidad. Ito ang nagpapasya kung kailan nagsisimula ang “ngayon,” at para maipakita ng mga calendar app ang tamang oras sa mga subscriber sa ibang lugar.",
+    "notSet": "Hindi nakatakda",
+    "useBrowser": "Gamitin ang sa computer na ito: {{zone}}"
   }
 }

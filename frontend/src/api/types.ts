@@ -1,3 +1,6 @@
+import type { DateFormat } from '../lib/date';
+import type { TimeFormat } from '../lib/time';
+
 export const VENUE_TYPES = [
   'elementary_school',
   'middle_school',
@@ -222,6 +225,8 @@ export interface User {
   is_active: boolean;
   languages_spoken: string[];
   roles: UserRole[];
+  /** This member's own clock; null follows the community default. */
+  time_format: TimeFormat | null;
   created_at: string;
 }
 
@@ -677,6 +682,10 @@ export interface AuthConfig {
   banner_message: string | null;
   banner_level: string;
   user_directory_visible: boolean;
+  time_format: TimeFormat;
+  date_format: DateFormat;
+  /** IANA name; empty until an admin sets it. */
+  time_zone: string;
   /**
    * Basemap tiles for the map. An empty dark URL means "reuse the light tiles";
    * `basemap_monochrome` then asks the client to flatten them to grey (and
@@ -790,6 +799,10 @@ export interface RegistrationSettings {
   banner_message: string;
   banner_level: string;
   user_directory_visible: boolean;
+  time_format: TimeFormat;
+  date_format: DateFormat;
+  /** IANA name; empty until an admin sets it. */
+  time_zone: string;
   federation_publish: boolean;
   federation_publish_planned: boolean;
   federation_feed_url: string;

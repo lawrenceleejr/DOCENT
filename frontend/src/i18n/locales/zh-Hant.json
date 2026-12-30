@@ -274,7 +274,8 @@
     "fieldHostNotes": "接待人備註",
     "minSuffix": "分鐘",
     "fieldCoPresenters": "協同講者",
-    "broadcastBadge": "遠端／廣播"
+    "broadcastBadge": "遠端／廣播",
+    "dateAtTime": "{{date}} {{time}}"
   },
   "enums": {
     "venueType": {
@@ -916,9 +917,7 @@
     "everyone": "所有人",
     "statusLabel": "狀態",
     "fromLabel": "自",
-    "fromPlaceholder": "最早",
     "toLabel": "至",
-    "toPlaceholder": "最晚",
     "venueTypeLabel": "場地類型",
     "eventTypeLabel": "活動類型",
     "audienceLabel": "對象",
@@ -1200,11 +1199,36 @@
     "stepInstitutions": "為地圖匯入機構",
     "stepInstitutionsHint": "載入附近的學校、博物館與圖書館（見下方），地圖即可顯示涵蓋空白。",
     "stepFirstEvent": "記錄你的第一場活動",
-    "stepFirstEventHint": "記錄一場科普活動——有了第一筆紀錄，儀表板與報告就會生動起來。"
+    "stepFirstEventHint": "記錄一場科普活動——有了第一筆紀錄，儀表板與報告就會生動起來。",
+    "stepTimeZone": "設定時區",
+    "stepTimeZoneHint": "請在下方選擇，讓行事曆訂閱為其他地區的人顯示正確的時間。"
   },
   "policy": {
     "notPublishedTitle": "未發布",
     "notPublishedBody": "本執行個體尚未發布該文件。",
     "backHome": "返回 DOCENT"
+  },
+  "timeFormat": {
+    "adminLabel": "時間格式",
+    "adminDescription": "全站顯示和輸入時間的方式。成員可在個人資料中自行選擇。",
+    "profileLabel": "時間格式",
+    "communityDefault": "社群預設：{{format}}",
+    "24h": "24 小時制（14:30）",
+    "12h": "12 小時制（2:30 PM）",
+    "amPm": "上午（AM）或下午（PM）",
+    "invalid": "請輸入時間，例如 {{example}}"
+  },
+  "dateFormat": {
+    "adminLabel": "日期格式",
+    "adminDescription": "全站顯示和輸入日期的方式，也決定匯入的 CSV 中 5/11 是 11 月 5 日還是 5 月 11 日。",
+    "invalid": "請按 {{format}} 格式輸入有效日期，例如 {{example}}",
+    "yearLetter": "Y",
+    "dayLetter": "D"
+  },
+  "timeZone": {
+    "label": "時區",
+    "description": "您的社群所在時區。它決定「今天」從何時開始，並讓行事曆應用程式為其他地區的訂閱者顯示正確的時間。",
+    "notSet": "未設定",
+    "useBrowser": "使用此電腦的時區：{{zone}}"
   }
 }

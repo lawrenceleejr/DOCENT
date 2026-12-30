@@ -30,6 +30,7 @@ An account holds:
 | Affiliation, position | Optional, free text. |
 | ORCID | Optional. |
 | Languages spoken, schools attended | Optional; powers the member directory. |
+| Time format | Optional; whether times are shown on a 12- or 24-hour clock. |
 | Admin flag, active flag | Access control. |
 
 An admin can also create an account for a colleague without them signing up. No

@@ -274,7 +274,8 @@
     "fieldHostNotes": "Notes sur l'hôte",
     "minSuffix": "min",
     "fieldCoPresenters": "Co-présentateurs",
-    "broadcastBadge": "À distance / diffusion"
+    "broadcastBadge": "À distance / diffusion",
+    "dateAtTime": "{{date}} à {{time}}"
   },
   "enums": {
     "venueType": {
@@ -916,9 +917,7 @@
     "everyone": "Tout le monde",
     "statusLabel": "Statut",
     "fromLabel": "Du",
-    "fromPlaceholder": "Plus ancienne",
     "toLabel": "Au",
-    "toPlaceholder": "Plus récente",
     "venueTypeLabel": "Type de lieu",
     "eventTypeLabel": "Type d'activité",
     "audienceLabel": "Public",
@@ -1200,11 +1199,36 @@
     "stepInstitutions": "Importez des institutions pour la carte",
     "stepInstitutionsHint": "Chargez les écoles, musées et bibliothèques proches (ci-dessous) pour que la carte montre les zones non couvertes.",
     "stepFirstEvent": "Enregistrez votre premier événement",
-    "stepFirstEventHint": "Consignez une action de médiation — le tableau de bord et les rapports prennent vie dès la première."
+    "stepFirstEventHint": "Consignez une action de médiation — le tableau de bord et les rapports prennent vie dès la première.",
+    "stepTimeZone": "Définissez votre fuseau horaire",
+    "stepTimeZoneHint": "Choisissez-le ci-dessous pour que les agendas affichent la bonne heure aux personnes situées ailleurs."
   },
   "policy": {
     "notPublishedTitle": "Non publié",
     "notPublishedBody": "Cette instance n'a pas publié ce document.",
     "backHome": "Retour à DOCENT"
+  },
+  "timeFormat": {
+    "adminLabel": "Format de l’heure",
+    "adminDescription": "Affichage et saisie des heures sur tout le site. Chaque membre peut choisir le sien dans son profil.",
+    "profileLabel": "Format de l’heure",
+    "communityDefault": "Réglage de la communauté : {{format}}",
+    "24h": "24 heures (14:30)",
+    "12h": "12 heures (2:30 PM)",
+    "amPm": "AM ou PM",
+    "invalid": "Saisissez une heure, par exemple {{example}}"
+  },
+  "dateFormat": {
+    "adminLabel": "Format de date",
+    "adminDescription": "Affichage et saisie des dates sur tout le site. Détermine aussi si 5/11 dans un CSV importé est le 5 novembre ou le 11 mai.",
+    "invalid": "Saisissez une date réelle au format {{format}}, par exemple {{example}}",
+    "yearLetter": "A",
+    "dayLetter": "J"
+  },
+  "timeZone": {
+    "label": "Fuseau horaire",
+    "description": "Celui de votre communauté. Il détermine quand commence « aujourd’hui » et permet aux agendas d’afficher la bonne heure aux abonnés situés ailleurs.",
+    "notSet": "Non défini",
+    "useBrowser": "Utiliser celui de cet ordinateur : {{zone}}"
   }
 }

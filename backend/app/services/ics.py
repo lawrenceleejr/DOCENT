@@ -1,11 +1,13 @@
 """Build an RFC 5545 iCalendar (.ics) document from visits.
 
-Dependency-free and pure so it can be unit-tested. Times are exported as
-*floating* (no TZID, no trailing Z) so each calendar app shows them in the
-viewer's local zone — matching DOCENT's timezone-free date handling.
+Dependency-free and pure so it can be unit-tested. With the community's time
+zone set, a start time is exported as the exact instant (UTC, which every
+calendar app converts to its viewer's clock) and the calendar names the zone.
+Until then times are *floating*: shown as written, wherever the viewer is.
 """
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from app.models import VisitStatus
 
@@ -56,7 +58,7 @@ def _prop(name: str, value: str) -> str:
     return _fold(f"{name}:{value}")
 
 
-def build_calendar(events: list[CalendarEvent], now: datetime) -> str:
+def build_calendar(events: list[CalendarEvent], now: datetime, zone: str = "") -> str:
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -64,6 +66,8 @@ def build_calendar(events: list[CalendarEvent], now: datetime) -> str:
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
     ]
+    if zone:
+        lines.append(_prop("X-WR-TIMEZONE", zone))
     dtstamp = now.strftime("%Y%m%dT%H%M%SZ")
     for e in events:
         lines.append("BEGIN:VEVENT")
@@ -77,9 +81,13 @@ def build_calendar(events: list[CalendarEvent], now: datetime) -> str:
             )
         else:
             start = datetime.combine(e.visit_date, e.start_time)
+            stamp = "%Y%m%dT%H%M%S"
+            if zone:
+                start = start.replace(tzinfo=ZoneInfo(zone)).astimezone(timezone.utc)
+                stamp += "Z"
             end = start + timedelta(minutes=e.duration_minutes or 60)
-            lines.append(_prop("DTSTART", start.strftime("%Y%m%dT%H%M%S")))
-            lines.append(_prop("DTEND", end.strftime("%Y%m%dT%H%M%S")))
+            lines.append(_prop("DTSTART", start.strftime(stamp)))
+            lines.append(_prop("DTEND", end.strftime(stamp)))
         summary = f"{e.title} — {e.venue_name}" if e.venue_name else e.title
         lines.append(_prop("SUMMARY", _escape(summary)))
         if e.location:

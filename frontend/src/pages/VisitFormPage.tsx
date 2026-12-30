@@ -25,7 +25,6 @@ import {
   Tooltip,
   UnstyledButton,
 } from '@mantine/core';
-import { DateInput, TimeInput } from '@mantine/dates';
 import {
   IconChevronDown,
   IconChevronRight,
@@ -57,9 +56,13 @@ import {
 } from '../api/types';
 import { useEnumLabel } from '../i18n/enumLabels';
 import { CoPresenterPicker } from '../components/CoPresenterPicker';
+import { TimeField } from '../components/TimeField';
 import { VenuePicker } from '../components/VenuePicker';
 import { confirmLeave, useUnsavedGuard } from '../components/useUnsavedGuard';
-import { toDateString } from './VisitListPage';
+import { parseTime } from '../lib/time';
+import { fromDateString, toDateString } from '../lib/date';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
+import { DateField } from '../components/DateField';
 
 // Online venue types default to remote/broadcast reach on the form (#38).
 const ONLINE_VENUE_TYPES = new Set<VenueType>([
@@ -115,6 +118,7 @@ function PrivateNote() {
 
 export function VisitFormPage() {
   const { t } = useTranslation();
+  const { time } = useDateTimeFormat();
   const enumLabel = useEnumLabel();
   const { id } = useParams();
   const editing = id !== undefined;
@@ -175,6 +179,8 @@ export function VisitFormPage() {
     validate: {
       venue_id: (v) => (v !== null ? null : t('visitForm.validation.pickVenue')),
       visit_date: (v) => (v ? null : t('visitForm.validation.dateRequired')),
+      start_time: (v) =>
+        !v || parseTime(v) === v ? null : t('timeFormat.invalid', { example: time('14:30') }),
       title: (v) => (v.trim().length > 0 ? null : t('visitForm.validation.titleRequired')),
       event_type: (v) => (v ? null : t('visitForm.validation.eventTypeRequired')),
       audience_levels: (v: string[]) =>
@@ -204,7 +210,7 @@ export function VisitFormPage() {
         // Completed (with the attendance field revealed) instead of looking
         // like the button did nothing.
         status: statusParam ?? existing.status,
-        visit_date: new Date(`${existing.visit_date}T00:00:00`),
+        visit_date: fromDateString(existing.visit_date),
         start_time: existing.start_time ? existing.start_time.slice(0, 5) : '',
         event_type: existing.event_type,
         title: existing.title,
@@ -387,14 +393,12 @@ export function VisitFormPage() {
           <Fieldset legend={t('visitForm.eventDetailsLegend')} radius="md">
             <Stack>
             <SimpleGrid cols={{ base: 1, sm: 3 }}>
-              <DateInput
+              <DateField
                 label={t('visitForm.dateLabel')}
-                valueFormat="YYYY-MM-DD"
-                placeholder="YYYY-MM-DD"
-                popoverProps={{ withinPortal: true }}
+                formatInLabel
                 {...form.getInputProps('visit_date')}
               />
-              <TimeInput
+              <TimeField
                 label={t('visitForm.startTimeLabel')}
                 {...form.getInputProps('start_time')}
               />

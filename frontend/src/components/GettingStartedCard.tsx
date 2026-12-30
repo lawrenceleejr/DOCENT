@@ -11,6 +11,7 @@ import { api } from '../api/client';
 interface SetupStatus {
   site_name_set: boolean;
   access_code_set: boolean;
+  time_zone_set: boolean;
   institutions_imported: boolean;
   first_event_logged: boolean;
 }
@@ -54,6 +55,7 @@ export function GettingStartedCard() {
   const steps = [
     { done: data.site_name_set, label: t('gettingStarted.stepSiteName'), hint: t('gettingStarted.stepSiteNameHint') },
     { done: data.access_code_set, label: t('gettingStarted.stepAccessCode'), hint: t('gettingStarted.stepAccessCodeHint') },
+    { done: data.time_zone_set, label: t('gettingStarted.stepTimeZone'), hint: t('gettingStarted.stepTimeZoneHint') },
     {
       done: data.institutions_imported,
       label: t('gettingStarted.stepInstitutions'),

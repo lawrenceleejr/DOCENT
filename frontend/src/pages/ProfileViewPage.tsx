@@ -7,9 +7,11 @@ import { api } from '../api/client';
 import type { UserProfile } from '../api/types';
 import { OrcidLink } from '../components/OrcidLink';
 import { useEnumLabel } from '../i18n/enumLabels';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
 
 export function ProfileViewPage() {
   const { t } = useTranslation();
+  const { date } = useDateTimeFormat();
   const enumLabel = useEnumLabel();
   const { userId } = useParams();
 
@@ -115,7 +117,7 @@ export function ProfileViewPage() {
             <Table.Tbody>
               {profile.visits.map((v) => (
                 <Table.Tr key={v.id}>
-                  <Table.Td>{v.visit_date}</Table.Td>
+                  <Table.Td>{date(v.visit_date)}</Table.Td>
                   <Table.Td>
                     <Anchor component={Link} to={`/visits/${v.id}`}>
                       {v.title}

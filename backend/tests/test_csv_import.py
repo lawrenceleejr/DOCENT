@@ -1,6 +1,9 @@
 import io
 
+import pytest
+
 from app.services.csv_import import (
+    _parse_time,
     detect_format,
     guess_audience_level,
     guess_event_type,
@@ -22,6 +25,66 @@ def test_parse_date_iso_and_verbose():
     assert parse_date("20240501") == date(2024, 5, 1)
     assert parse_date("2024-05-01 14:30") == date(2024, 5, 1)
     assert parse_date("2024-05-01T14:30:00") == date(2024, 5, 1)
+
+
+@pytest.mark.parametrize(
+    ("cell", "expected"),
+    [
+        ("14:30", "14:30"),
+        ("9:05", "09:05"),
+        ("14:30:00", "14:30"),
+        ("2024-05-01 14:30", "14:30"),
+        ("14:30-16:00", "14:30"),
+        # AM/PM used to be ignored, importing 2:30 PM as 02:30.
+        ("2:30 PM", "14:30"),
+        ("2:30pm", "14:30"),
+        ("2:30 p.m.", "14:30"),
+        ("2:30\u202fPM", "14:30"),  # what browsers and newer exports write
+        ("02:30:00 PM", "14:30"),
+        ("5/1/2024 2:30 PM", "14:30"),
+        ("9:00 AM", "09:00"),
+        ("12:15 AM", "00:15"),
+        ("12:15 PM", "12:15"),
+        ("2 PM", "14:00"),
+        ("2:30 PM - 4:00 PM", "14:30"),
+        ("14:30 PM", "14:30"),
+        ("2:30-4:00 PM", None),  # start's AM/PM unstated: blank, not 02:30
+        ("25:00", None),
+        ("14:75", None),
+        ("morning", None),
+        ("3 participants", None),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_parse_time(cell, expected):
+    assert _parse_time(cell) == expected
+
+
+def test_time_in_the_date_column_is_kept():
+    csv = (
+        b"title,date\nA,2024-05-01 14:30\nB,5/13/2024 2:30 PM\n"
+        b"C,2024-05-02 00:00:00\nD,2024-05-03\n"
+    )
+    rows = parse_events_csv(csv).rows
+    assert [(r.visit_date, r.start_time) for r in rows] == [
+        ("2024-05-01", "14:30"),
+        ("2024-05-13", "14:30"),
+        ("2024-05-02", None),  # midnight is how spreadsheets write "just a date"
+        ("2024-05-03", None),
+    ]
+
+
+def test_ambiguous_dates_follow_the_community_date_format(client):
+    register(client)
+
+    def parsed():
+        files = {"file": ("e.csv", b"title,date\nA,5/11/2026\n", "text/csv")}
+        return client.post("/api/imports/events/parse", files=files).json()["rows"][0]["visit_date"]
+
+    assert parsed() == "2026-05-11"
+    client.patch("/api/admin/settings", json={"date_format": "DD/MM/YYYY"})
+    assert parsed() == "2026-11-05"
 
 
 def test_parse_date_ambiguous_numeric():

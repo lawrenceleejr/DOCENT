@@ -36,6 +36,7 @@ import { useAuth } from '../auth/AuthContext';
 import { ConnectionFormModal } from '../components/ConnectionFormModal';
 import { VenueFormModal } from '../components/VenuePicker';
 import { useEnumLabel } from '../i18n/enumLabels';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
 
 interface ContactRow {
   key: string;
@@ -215,6 +216,7 @@ function MergeVenueModal({
 
 export function VenueDetailPage() {
   const { t } = useTranslation();
+  const { date } = useDateTimeFormat();
   const enumLabel = useEnumLabel();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -392,7 +394,7 @@ export function VenueDetailPage() {
             {t('venueDetail.lastVisit')}
           </Text>
           <Text fz={28} fw={700}>
-            {venue.last_visit_date ?? '—'}
+            {venue.last_visit_date ? date(venue.last_visit_date) : '—'}
           </Text>
         </Card>
       </Group>
@@ -497,7 +499,7 @@ export function VenueDetailPage() {
                           to={`/visits/${row.lastVisit.id}`}
                           size="sm"
                         >
-                          {row.visitCount} · {row.lastVisit.date}
+                          {row.visitCount} · {date(row.lastVisit.date)}
                         </Anchor>
                       ) : (
                         '—'
@@ -605,7 +607,7 @@ export function VenueDetailPage() {
                 style={{ cursor: 'pointer' }}
                 onClick={() => navigate(`/visits/${visit.id}`)}
               >
-                <Table.Td>{visit.visit_date}</Table.Td>
+                <Table.Td>{date(visit.visit_date)}</Table.Td>
                 <Table.Td>
                   <Anchor component={Link} to={`/visits/${visit.id}`} onClick={(e) => e.stopPropagation()}>
                     {visit.title}

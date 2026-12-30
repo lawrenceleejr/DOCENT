@@ -28,6 +28,21 @@ def test_all_day_event():
     assert "STATUS:TENTATIVE" in lines  # planned
 
 
+def test_timed_event_is_an_exact_instant_once_the_time_zone_is_set():
+    def event(day):
+        return CalendarEvent(
+            id=1, title="Talk", venue_name="KTH", visit_date=day, start_time=time(14, 30),
+            duration_minutes=60, status=VisitStatus.planned, location=None, description=None,
+        )
+
+    summer, winter = event(date(2026, 7, 1)), event(date(2026, 12, 1))
+    lines = _lines(build_calendar([summer, winter], NOW, "Europe/Stockholm"))
+    assert "X-WR-TIMEZONE:Europe/Stockholm" in lines
+    assert "DTSTART:20260701T123000Z" in lines  # UTC+2 in summer
+    assert "DTEND:20260701T133000Z" in lines
+    assert "DTSTART:20261201T133000Z" in lines  # UTC+1 in winter
+
+
 def test_timed_event_uses_duration_and_is_floating():
     ev = CalendarEvent(
         id=7, title="Lab tour", venue_name="Pellissippi State",

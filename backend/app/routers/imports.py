@@ -8,9 +8,10 @@ import json
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 
-from app.deps import CurrentUser
+from app.deps import CurrentUser, DbSession
 from app.schemas import ImportDraftRow, ImportParseResponse
 from app.services.csv_import import MAPPABLE_FIELDS, parse_events_csv
+from app.services.settings import effective_date_format
 
 router = APIRouter(prefix="/api/imports", tags=["imports"])
 
@@ -20,6 +21,7 @@ MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MiB — plenty for a personal event hist
 @router.post("/events/parse", response_model=ImportParseResponse)
 async def parse_events(
     _user: CurrentUser,
+    db: DbSession,
     file: UploadFile = File(...),
     mapping: str | None = Form(default=None),
 ):
@@ -48,7 +50,9 @@ async def parse_events(
             )
 
     try:
-        parsed = parse_events_csv(content, override)
+        parsed = parse_events_csv(
+            content, override, dayfirst=effective_date_format(db).startswith("DD")
+        )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     if not parsed.columns:

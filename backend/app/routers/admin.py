@@ -1,7 +1,7 @@
 import json
 import os
 import secrets
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -71,6 +71,7 @@ from app.services.settings import (
     BASEMAP_MONOCHROME_KEY,
     CF_ANALYTICS_KEY,
     CONTACT_EMAIL_KEY,
+    DATE_FORMAT_KEY,
     FEDERATION_PUBLISH_KEY,
     FEDERATION_PUBLISH_PLANNED_KEY,
     INVITE_CODE_KEY,
@@ -83,12 +84,15 @@ from app.services.settings import (
     PUBLIC_PAGE_KEY,
     SITE_NAME_KEY,
     SITE_URL_KEY,
+    TIME_FORMAT_KEY,
+    TIME_ZONE_KEY,
     USER_DIRECTORY_KEY,
     effective_banner_level,
     effective_banner_message,
     effective_basemap,
     effective_cf_analytics_snippet,
     effective_contact_email,
+    effective_date_format,
     effective_invite_code,
     effective_login_message,
     effective_map_center_lat,
@@ -96,10 +100,14 @@ from app.services.settings import (
     effective_map_radius_km,
     effective_site_name,
     effective_site_url,
+    effective_time_format,
+    effective_time_zone,
     ensure_federation_token,
     federation_feed_url,
     federation_publish_enabled,
     federation_publish_planned_enabled,
+    is_time_zone,
+    local_today,
     policy_body,
     public_page_enabled,
     rotate_federation_token,
@@ -244,6 +252,9 @@ def _settings_out(db) -> RegistrationSettings:
         banner_message=effective_banner_message(db),
         banner_level=effective_banner_level(db),
         user_directory_visible=user_directory_visible(db),
+        time_format=effective_time_format(db),
+        date_format=effective_date_format(db),
+        time_zone=effective_time_zone(db),
         federation_publish=federation_publish_enabled(db),
         federation_publish_planned=federation_publish_planned_enabled(db),
         federation_feed_url=federation_feed_url(db),
@@ -300,6 +311,17 @@ def update_registration_settings(
         set_setting(db, BANNER_LEVEL_KEY, body.banner_level)
     if body.user_directory_visible is not None:
         set_setting(db, USER_DIRECTORY_KEY, "1" if body.user_directory_visible else "")
+    if body.time_format is not None:
+        set_setting(db, TIME_FORMAT_KEY, body.time_format)
+    if body.date_format is not None:
+        set_setting(db, DATE_FORMAT_KEY, body.date_format)
+    if body.time_zone is not None:
+        if body.time_zone and not is_time_zone(body.time_zone):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Unknown time zone: {body.time_zone}",
+            )
+        set_setting(db, TIME_ZONE_KEY, body.time_zone)
     if body.basemap_light_url is not None:
         set_setting(db, BASEMAP_LIGHT_URL_KEY, body.basemap_light_url)
     if body.basemap_dark_url is not None:
@@ -470,7 +492,7 @@ def export_database(db: DbSession, _admin: CurrentAdmin):
     venues, visits, and their authors). For moving/merging between instances."""
     payload = dbtransfer.export_data(db)
     body = json.dumps(payload, indent=2).encode("utf-8")
-    filename = f"docent-data-{date.today().strftime('%Y%m%d')}.json"
+    filename = f"docent-data-{local_today(db).strftime('%Y%m%d')}.json"
     return Response(
         content=body,
         media_type="application/json",
@@ -514,6 +536,7 @@ def setup_status(_admin: CurrentAdmin, db: DbSession):
     return SetupStatus(
         site_name_set=bool(effective_site_name(db)),
         access_code_set=bool(effective_invite_code(db)),
+        time_zone_set=bool(effective_time_zone(db)),
         institutions_imported=(db.scalar(select(func.count()).select_from(Institution)) or 0) > 0,
         first_event_logged=(db.scalar(select(func.count()).select_from(Visit)) or 0) > 0,
     )
@@ -878,9 +901,11 @@ def login_history(
 
     # Per-day counts over the window, then zero-fill so the plot has a
     # continuous time axis instead of gaps on quiet days.
-    today = datetime.now(timezone.utc).date()
+    today = local_today(db)
     start = today - timedelta(days=days - 1)
-    day = func.date(LoginEvent.created_at)
+    day = func.date(
+        func.timezone(effective_time_zone(db) or "UTC", LoginEvent.created_at)
+    )
     is_login = LoginEvent.event_type == LoginEventType.login
     is_register = LoginEvent.event_type == LoginEventType.register
     grouped = db.execute(
@@ -890,7 +915,7 @@ def login_history(
             func.count().filter(is_register).label("registrations"),
             func.count(func.distinct(LoginEvent.user_id)).label("active_users"),
         )
-        .where(func.date(LoginEvent.created_at) >= start)
+        .where(day >= start)
         .group_by(day)
     ).all()
     by_day = {

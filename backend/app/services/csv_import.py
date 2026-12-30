@@ -318,14 +318,16 @@ def _parse_int(value: str | None) -> int | None:
 def parse_date(value: str | None, dayfirst: bool = False) -> date | None:
     """Parse a wide range of date spellings. Slash/dot/dash numeric dates are
     disambiguated by value (a part > 12 must be the day) and otherwise by the
-    `dayfirst` hint (true for Symplectic's UK-style exports)."""
+    `dayfirst` hint (true for Symplectic's UK-style exports, and when the
+    community's own date format puts the day first)."""
     if not value:
         return None
     text = value.strip()
     if not text:
         return None
-    # Drop a trailing time ("2024-05-01 14:00" / "...T14:00:00").
+    # Drop a trailing time ("2024-05-01 14:00", "...T14:00:00", "5/1/2024 2:30 PM").
     text = re.split(r"[T ]", text, maxsplit=1)[0] if re.match(r"^\d{4}-\d{2}-\d{2}[T ]", text) else text
+    text = re.sub(r",?\s+\d{1,2}:\d{2}.*$", "", text)
     for fmt in _DATE_FORMATS:
         try:
             return datetime.strptime(text, fmt).date()
@@ -360,15 +362,29 @@ def parse_date(value: str | None, dayfirst: bool = False) -> date | None:
     return None
 
 
+_TIME_RE = re.compile(
+    r"(?<!\d)(?:(\d{1,2}):(\d{2})(?::\d{2})?|(\d{1,2})(?=\s*[ap]\.?m\b))\s*(?:([ap])\.?m\b)?",
+    re.IGNORECASE,
+)
+
+
 def _parse_time(value: str | None) -> str | None:
-    if not value:
+    """The first time of day in a cell, as 24-hour "HH:MM". Understands 14:30,
+    14:30:00, 2:30 PM, 2:30 p.m. and 2 PM."""
+    m = _TIME_RE.search(value or "")
+    if not m:
         return None
-    m = re.search(r"(\d{1,2}):(\d{2})", value)
-    if m:
-        h, mi = int(m.group(1)), int(m.group(2))
-        if 0 <= h < 24 and 0 <= mi < 60:
-            return f"{h:02d}:{mi:02d}"
-    return None
+    hour, minute = int(m.group(1) or m.group(3)), int(m.group(2) or 0)
+    half = (m.group(4) or "").lower()
+    if half and 1 <= hour <= 12:
+        hour = hour % 12 + (12 if half == "p" else 0)
+    elif not half and hour <= 12 and re.search(r"\d\s*[ap]\.?m\b", value, re.IGNORECASE):
+        # "2:30-4:00 PM": the start's half of the day isn't stated. Leave it
+        # blank rather than record an afternoon event as 02:30.
+        return None
+    if hour > 23 or minute > 59:
+        return None
+    return f"{hour:02d}:{minute:02d}"
 
 
 def _build_draft(index: int, raw: dict[str, str], mapping: dict[str, str], dayfirst: bool) -> DraftEvent:
@@ -394,6 +410,11 @@ def _build_draft(index: int, raw: dict[str, str], mapping: dict[str, str], dayfi
     draft.venue_city = cell("venue_city")
     draft.description = cell("description")
     draft.start_time = _parse_time(cell("start_time"))
+    if draft.start_time is None and not cell("start_time"):
+        # No time column: the date cell may carry it. Midnight there is a
+        # spreadsheet's way of writing "just a date".
+        from_date = _parse_time(draft.date_raw)
+        draft.start_time = from_date if from_date != "00:00" else None
     draft.duration_minutes = _parse_int(cell("duration_minutes"))
     draft.language = cell("language")
     draft.presenters = cell("presenters")
@@ -401,7 +422,9 @@ def _build_draft(index: int, raw: dict[str, str], mapping: dict[str, str], dayfi
     return draft
 
 
-def parse_events_csv(content: bytes, mapping_override: dict[str, str] | None = None) -> ParsedCsv:
+def parse_events_csv(
+    content: bytes, mapping_override: dict[str, str] | None = None, *, dayfirst: bool = False
+) -> ParsedCsv:
     text = _decode(content)
     columns, rows = _read_rows(text)
     fmt = detect_format(columns)
@@ -414,6 +437,6 @@ def parse_events_csv(content: bytes, mapping_override: dict[str, str] | None = N
                 mapping[f] = col
             elif f in MAPPABLE_FIELDS and col in (None, ""):
                 mapping.pop(f, None)
-    dayfirst = fmt == "symplectic"
+    dayfirst = dayfirst or fmt == "symplectic"
     drafts = [_build_draft(i, raw, mapping, dayfirst) for i, raw in enumerate(rows)]
     return ParsedCsv(format=fmt, columns=columns, suggested_mapping=suggested, rows=drafts)

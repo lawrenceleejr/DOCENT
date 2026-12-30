@@ -20,6 +20,7 @@ export function visitFilterChips(
     venueType: (v: string) => string;
     eventType: (v: string) => string;
     audienceLevel: (v: string) => string;
+    date: (iso: string) => string;
     from: string;
     to: string;
   },
@@ -28,13 +29,13 @@ export function visitFilterChips(
   if (filters.date_from)
     chips.push({
       key: 'date_from',
-      label: `${labels.from}: ${filters.date_from}`,
+      label: `${labels.from}: ${labels.date(filters.date_from)}`,
       onRemove: () => update({ date_from: undefined }),
     });
   if (filters.date_to)
     chips.push({
       key: 'date_to',
-      label: `${labels.to}: ${filters.date_to}`,
+      label: `${labels.to}: ${labels.date(filters.date_to)}`,
       onRemove: () => update({ date_to: undefined }),
     });
   if (filters.venue_type)

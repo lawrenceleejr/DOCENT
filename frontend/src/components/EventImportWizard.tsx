@@ -25,7 +25,6 @@ import {
   Tooltip,
   UnstyledButton,
 } from '@mantine/core';
-import { DateInput } from '@mantine/dates';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import {
@@ -59,6 +58,11 @@ import {
 import { useAuth } from '../auth/AuthContext';
 import { useEnumLabel } from '../i18n/enumLabels';
 import { VenuePicker } from './VenuePicker';
+import { DateField } from './DateField';
+import { TimeField } from './TimeField';
+import { fromDateString, toDateString } from '../lib/date';
+import { parseTime } from '../lib/time';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
 
 // Online venue types default an imported row to remote/broadcast reach (#50),
 // mirroring the main event form.
@@ -210,7 +214,7 @@ function toWorking(draft: ImportDraftRow, author: Communicator): WorkingRow {
   return {
     draft,
     title: draft.title ?? '',
-    visit_date: draft.visit_date ? new Date(`${draft.visit_date}T00:00:00`) : null,
+    visit_date: fromDateString(draft.visit_date),
     event_type: (draft.event_type as EventType | null) ?? null,
     audience_level: (draft.audience_level as AudienceLevel | null) ?? null,
     people_reached: draft.people_reached ?? '',
@@ -234,16 +238,10 @@ function mappingsEqual(a: Record<string, string>, b: Record<string, string>): bo
   return [...fields].every((f) => (a[f] ?? '') === (b[f] ?? ''));
 }
 
-function isoDate(d: Date | null): string | null {
-  if (!d) return null;
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${m}-${day}`;
-}
-
 /** Same-day events already in the DB, to help spot duplicates before importing. */
 function SameDayPanel({ date, highlightIds }: { date: string | null; highlightIds: Set<number> }) {
   const { t } = useTranslation();
+  const { date: formatDate } = useDateTimeFormat();
   const enumLabel = useEnumLabel();
   const { data } = useQuery({
     queryKey: ['visits', 'same-day', date],
@@ -268,7 +266,7 @@ function SameDayPanel({ date, highlightIds }: { date: string | null; highlightId
   if (items.length === 0) {
     return (
       <Text size="sm" c="dimmed">
-        {t('importWizard.sameDayNone', { date })}
+        {t('importWizard.sameDayNone', { date: formatDate(date) })}
       </Text>
     );
   }
@@ -277,7 +275,7 @@ function SameDayPanel({ date, highlightIds }: { date: string | null; highlightId
       <Group gap={6}>
         <IconAlertTriangle size={16} color="var(--mantine-color-yellow-6)" />
         <Text size="sm" fw={600}>
-          {t('importWizard.sameDayHeading', { count: items.length, date })}
+          {t('importWizard.sameDayHeading', { count: items.length, date: formatDate(date) })}
         </Text>
       </Group>
       {items.map((v) => (
@@ -463,7 +461,7 @@ export function EventImportWizard({
         // null = mine; an id is an admin attributing the event to a colleague.
         author_id: r.author_id,
         status: 'completed',
-        visit_date: isoDate(r.visit_date),
+        visit_date: r.visit_date && toDateString(r.visit_date),
         start_time: r.start_time || null,
         event_type: r.event_type,
         title: r.title.trim(),
@@ -502,6 +500,7 @@ export function EventImportWizard({
   });
 
   const rowValid =
+    (!row?.start_time || parseTime(row.start_time) === row.start_time) &&
     !!row &&
     row.title.trim().length > 0 &&
     row.visit_date !== null &&
@@ -575,7 +574,7 @@ export function EventImportWizard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened, step, current, goTo, row, rowValid, createVisit.isPending]);
 
-  const currentDateIso = row ? isoDate(row.visit_date) : null;
+  const currentDateIso = row?.visit_date ? toDateString(row.visit_date) : null;
 
   // Venue picker needs a search seed from the CSV so the communicator lands on
   // the right venue (or creates it) with minimal typing.
@@ -797,15 +796,21 @@ export function EventImportWizard({
                 onChange={(e) => patchRow(current, { title: e.currentTarget.value })}
               />
               <Group grow>
-                <DateInput
+                <DateField
+                  key={`date-${current}`}
                   label={t('importWizard.dateLabel')}
+                  formatInLabel
                   withAsterisk
-                  valueFormat="YYYY-MM-DD"
-                  placeholder="YYYY-MM-DD"
-                  popoverProps={{ withinPortal: true }}
                   value={row.visit_date}
                   disabled={row.status === 'imported'}
                   onChange={(d) => patchRow(current, { visit_date: d })}
+                />
+                <TimeField
+                  key={`time-${current}`}
+                  label={t('visitForm.startTimeLabel')}
+                  value={row.start_time}
+                  disabled={row.status === 'imported'}
+                  onChange={(v) => patchRow(current, { start_time: v })}
                 />
                 <Select
                   label={t('importWizard.eventTypeLabel')}

@@ -30,12 +30,7 @@ import {
 import { api } from '../api/client';
 import type { LoginHistory } from '../api/types';
 import { VIZ_DARK, VIZ_LIGHT } from './vizTheme';
-
-/** Short "M/D" label for the daily x-axis. */
-function shortDate(iso: string): string {
-  const [, m, d] = iso.split('-');
-  return `${Number(m)}/${Number(d)}`;
-}
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
 
 /**
  * Admin login-history section (#30): collapsed by default and rendered at the
@@ -43,6 +38,7 @@ function shortDate(iso: string): string {
  */
 export function LoginHistoryCard() {
   const { t } = useTranslation();
+  const { date, dateTime } = useDateTimeFormat();
   const [opened, { toggle }] = useDisclosure(false);
   const scheme = useComputedColorScheme('dark');
   const viz = scheme === 'dark' ? VIZ_DARK : VIZ_LIGHT;
@@ -97,7 +93,8 @@ export function LoginHistoryCard() {
                   <CartesianGrid stroke={viz.grid} vertical={false} />
                   <XAxis
                     dataKey="date"
-                    tickFormatter={shortDate}
+                    // The year goes without saying on a chart of recent days.
+                    tickFormatter={(iso: string) => date(iso).replace(/\D?\d{4}\D?/, '')}
                     interval={tickStep - 1}
                     stroke={viz.axis}
                     tick={{ fill: viz.mutedInk, fontSize: 12 }}
@@ -118,7 +115,7 @@ export function LoginHistoryCard() {
                       border: `1px solid ${viz.tooltipBorder}`,
                       borderRadius: 8,
                     }}
-                    labelFormatter={(d: string) => d}
+                    labelFormatter={(iso: string) => date(iso)}
                     formatter={(value: number, name: string) => [
                       value.toLocaleString(),
                       name === 'registrations'
@@ -186,7 +183,7 @@ export function LoginHistoryCard() {
                         </Table.Td>
                         <Table.Td>
                           <Text size="sm" className="tabular-nums">
-                            {new Date(entry.created_at).toLocaleString()}
+                            {dateTime(entry.created_at)}
                           </Text>
                         </Table.Td>
                       </Table.Tr>

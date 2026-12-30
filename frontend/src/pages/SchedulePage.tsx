@@ -17,7 +17,6 @@ import {
   Title,
   Tooltip,
 } from '@mantine/core';
-import { DateInput } from '@mantine/dates';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconCalendarPlus,
@@ -46,9 +45,13 @@ import { EmptyState } from '../components/EmptyState';
 import { FilterCard } from '../components/FilterCard';
 import { filterParams, visitFilterChips, type VisitFilters } from '../components/filters';
 import { useEnumLabel } from '../i18n/enumLabels';
-import { toDateString, VisitCard } from './VisitListPage';
+import { VisitCard } from './VisitListPage';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
+import { fromDateString, toDateString } from '../lib/date';
+import { DateField } from '../components/DateField';
 
 export function SchedulePage() {
+  const { date, time } = useDateTimeFormat();
   const { t } = useTranslation();
   const enumLabel = useEnumLabel();
   const { user } = useAuth();
@@ -193,25 +196,22 @@ export function SchedulePage() {
           venueType: enumLabel.venueType,
           eventType: enumLabel.eventType,
           audienceLevel: enumLabel.audienceLevel,
+          date,
           from: t('schedule.fromLabel'),
           to: t('schedule.toLabel'),
         })}
       >
         <Group align="flex-end">
-          <DateInput
+          <DateField
             label={t('schedule.fromLabel')}
-            placeholder={t('common.any')}
             clearable
-            valueFormat="YYYY-MM-DD"
-            value={filters.date_from ? new Date(`${filters.date_from}T00:00:00`) : null}
+            value={fromDateString(filters.date_from)}
             onChange={(d) => update({ date_from: d ? toDateString(d) : undefined })}
           />
-          <DateInput
+          <DateField
             label={t('schedule.toLabel')}
-            placeholder={t('common.any')}
             clearable
-            valueFormat="YYYY-MM-DD"
-            value={filters.date_to ? new Date(`${filters.date_to}T00:00:00`) : null}
+            value={fromDateString(filters.date_to)}
             onChange={(d) => update({ date_to: d ? toDateString(d) : undefined })}
           />
           <Select
@@ -289,7 +289,7 @@ export function SchedulePage() {
               <Table.Tr key={`${it.source}-${it.id ?? it.external_url}`}>
                 <Table.Td>
                   <Group gap="xs" wrap="nowrap">
-                    {it.visit_date}
+                    {date(it.visit_date)}
                     {isLocal &&
                       it.status &&
                       isOverdue({ status: it.status, visit_date: it.visit_date }) && (
@@ -304,7 +304,7 @@ export function SchedulePage() {
                     )}
                   </Group>
                 </Table.Td>
-                <Table.Td>{it.start_time ? it.start_time.slice(0, 5) : '—'}</Table.Td>
+                <Table.Td>{it.start_time ? time(it.start_time) : '—'}</Table.Td>
                 <Table.Td>
                   {isLocal ? (
                     <Anchor component={Link} to={`/visits/${it.id}`}>

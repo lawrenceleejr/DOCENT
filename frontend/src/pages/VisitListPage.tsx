@@ -17,7 +17,6 @@ import {
   Title,
   UnstyledButton,
 } from '@mantine/core';
-import { DateInput } from '@mantine/dates';
 import { IconClipboardList, IconExternalLink } from '@tabler/icons-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -43,11 +42,15 @@ import {
 import { useAuth } from '../auth/AuthContext';
 import { filterParams, visitFilterChips, type VisitFilters } from '../components/filters';
 import { useEnumLabel } from '../i18n/enumLabels';
+import { useDateTimeFormat } from '../lib/useDateTimeFormat';
+import { fromDateString, toDateString } from '../lib/date';
+import { DateField } from '../components/DateField';
 
 const PAGE_SIZE = 25;
 
 export function VisitListPage() {
   const { t } = useTranslation();
+  const { date, time } = useDateTimeFormat();
   const enumLabel = useEnumLabel();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -148,6 +151,7 @@ export function VisitListPage() {
           venueType: enumLabel.venueType,
           eventType: enumLabel.eventType,
           audienceLevel: enumLabel.audienceLevel,
+          date,
           from: t('visitList.fromLabel'),
           to: t('visitList.toLabel'),
         })}
@@ -174,20 +178,16 @@ export function VisitListPage() {
               setPage(1);
             }}
           />
-          <DateInput
+          <DateField
             label={t('visitList.fromLabel')}
-            placeholder={t('common.any')}
             clearable
-            valueFormat="YYYY-MM-DD"
-            value={filters.date_from ? new Date(`${filters.date_from}T00:00:00`) : null}
+            value={fromDateString(filters.date_from)}
             onChange={(d) => update({ date_from: d ? toDateString(d) : undefined })}
           />
-          <DateInput
+          <DateField
             label={t('visitList.toLabel')}
-            placeholder={t('common.any')}
             clearable
-            valueFormat="YYYY-MM-DD"
-            value={filters.date_to ? new Date(`${filters.date_to}T00:00:00`) : null}
+            value={fromDateString(filters.date_to)}
             onChange={(d) => update({ date_to: d ? toDateString(d) : undefined })}
           />
           <Select
@@ -317,8 +317,8 @@ export function VisitListPage() {
                 onClick={it.id != null ? () => navigate(`/visits/${it.id}`) : undefined}
               >
                 <Table.Td>
-                  {it.visit_date}
-                  {it.start_time ? ` ${it.start_time.slice(0, 5)}` : ''}
+                  {date(it.visit_date)}
+                  {it.start_time ? ` ${time(it.start_time)}` : ''}
                 </Table.Td>
                 <Table.Td>
                   {!isLocal ? (
@@ -477,6 +477,7 @@ export function VisitStatusBadge({ visit }: { visit: Visit }) {
 
 export function VisitCard({ item, onClick }: { item: ActivityListItem; onClick?: () => void }) {
   const { t } = useTranslation();
+  const { date, time } = useDateTimeFormat();
   const enumLabel = useEnumLabel();
   const isLocal = item.source === 'local';
   return (
@@ -523,8 +524,8 @@ export function VisitCard({ item, onClick }: { item: ActivityListItem; onClick?:
         </Box>
       </Group>
       <Text size="sm" c="dimmed" mt={4}>
-        {item.visit_date}
-        {item.start_time ? ` · ${item.start_time.slice(0, 5)}` : ''}
+        {date(item.visit_date)}
+        {item.start_time ? ` · ${time(item.start_time)}` : ''}
       </Text>
       <Text size="sm" mt={2}>
         {item.venue?.name}
@@ -554,11 +555,4 @@ export function VisitCard({ item, onClick }: { item: ActivityListItem; onClick?:
       </Group>
     </Card>
   );
-}
-
-export function toDateString(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
 }
