@@ -1144,7 +1144,7 @@
     "saved": "Đã lưu.",
     "couldNotSave": "Không thể lưu",
     "rotateModalTitle": "Tạo lại mã token liên kết?",
-    "rotateModalBody": "Thao tác này sẽ ngay lập tức làm mất hiệu lực URL nguồn cấp hiện tại của bạn. Mọi cộng đồng đồng cấp đang đọc dữ liệu của bạn sẽ ngừng đồng bộ và gặp lỗi cho đến khi bạn gửi URL mới cho họ và họ cập nhật thiết lập. Chỉ làm điều này nếu mã token hiện tại có thể đã bị lộ — không thể hoàn tác.",
+    "rotateModalBody": "Thao tác này sẽ ngay lập tức làm mất hiệu lực URL nguồn cấp hiện tại của bạn. Mọi cộng đồng đồng cấp đang đọc dữ liệu của bạn sẽ ngừng đồng bộ và gặp lỗi cho đến khi bạn gửi URL mới cho họ và họ nhập URL đó vào phần cài đặt Liên kết phiên bản của mình. Chỉ làm điều này nếu mã token hiện tại có thể đã bị lộ — không thể hoàn tác.",
     "rotateConfirm": "Có, tạo lại mã token",
     "rotateCancel": "Hủy",
     "publishPlannedToggle": "Công bố sự kiện dự kiến",
@@ -1161,7 +1161,12 @@
     "tagFilterAll": "Tất cả sự kiện",
     "tagFilterLabel": "Chỉ lấy sự kiện có các thẻ này (không bắt buộc)",
     "tagFilterDescription": "Để trống để lấy tất cả sự kiện của cộng đồng anh em này. Thêm thẻ để chỉ lấy những sự kiện có ít nhất một thẻ trong số đó.",
-    "tagFilterPlaceholder": "ví dụ: nsf-career"
+    "tagFilterPlaceholder": "ví dụ: nsf-career",
+    "replaceUrl": "Thay URL nguồn cấp",
+    "replaceUrlBody": "Dán URL mới mà {{label}} đã gửi cho bạn, ví dụ sau khi họ tạo lại mã token. Tần suất đồng bộ, bộ lọc thẻ và các sự kiện đã lấy về được giữ nguyên.",
+    "newFeedUrlLabel": "URL nguồn cấp mới",
+    "replaceUrlFailed": "URL nguồn cấp chưa được thay đổi: {{error}}",
+    "urlReplaced": "Đã thay URL nguồn cấp."
   },
   "profileView": {
     "totalVisits": "Sự kiện",

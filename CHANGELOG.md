@@ -19,6 +19,10 @@ images to GHCR (`ghcr.io/lawrenceleejr/docent-{backend,frontend,backup}`).
 - **Laboratory** venue type, for national and international labs. Venues saved
   as another type keep it until someone edits them. Sibling instances on an
   older version list events at a laboratory under "Other" (#60).
+- **Replace feed URL** for a sibling community, for when it rotates its token.
+  The new URL is checked before it is saved, and the sync interval, tag filter
+  and events already pulled are kept. Until now the sibling had to be removed
+  and added again (#96).
 - **Time format**: 24-hour (14:30) or 12-hour (2:30 PM), set for the community
   under **Admin → Registration** and overridable by each member in their
   profile. It applies to event times, the event form and admin timestamps. The

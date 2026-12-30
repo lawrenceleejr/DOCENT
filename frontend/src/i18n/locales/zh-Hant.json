@@ -1144,7 +1144,7 @@
     "saved": "已儲存。",
     "couldNotSave": "無法儲存",
     "rotateModalTitle": "要輪換聯播網權杖嗎？",
-    "rotateModalBody": "此操作會立即使您目前的動態消息 URL 失效。所有讀取您資料的姊妹社群都會停止同步並中斷，直到您將新的 URL 傳送給它們並更新其設定為止。僅在目前的權杖可能已外洩時才執行此操作——此動作無法復原。",
+    "rotateModalBody": "此操作會立即使您目前的動態消息 URL 失效。所有讀取您資料的姊妹社群都會停止同步並中斷，直到您將新的 URL 傳送給它們並由它們填入各自的「聯播網」設定為止。僅在目前的權杖可能已外洩時才執行此操作——此動作無法復原。",
     "rotateConfirm": "是的，輪換權杖",
     "rotateCancel": "取消",
     "publishPlannedToggle": "發布計畫中的活動",
@@ -1161,7 +1161,12 @@
     "tagFilterAll": "所有活動",
     "tagFilterLabel": "僅拉取帶有這些標籤的活動（選填）",
     "tagFilterDescription": "留空以拉取此姊妹社群的所有活動。新增標籤以僅拉取帶有其中至少一個標籤的活動。",
-    "tagFilterPlaceholder": "例如：nsf-career"
+    "tagFilterPlaceholder": "例如：nsf-career",
+    "replaceUrl": "替換動態消息 URL",
+    "replaceUrlBody": "貼上 {{label}} 傳給您的新 URL，例如在其輪換權杖之後。同步頻率、標籤篩選和已取得的活動都會保留。",
+    "newFeedUrlLabel": "新的動態消息 URL",
+    "replaceUrlFailed": "動態消息 URL 未變更：{{error}}",
+    "urlReplaced": "動態消息 URL 已替換。"
   },
   "profileView": {
     "totalVisits": "活動",

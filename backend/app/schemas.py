@@ -1273,6 +1273,8 @@ class FederationPeerCreate(BaseModel):
 
 
 class FederationPeerUpdate(BaseModel):
+    # A replacement URL, e.g. after the sibling rotated its token (#96).
+    feed_url: str | None = Field(default=None, min_length=1, max_length=2000)
     label: str | None = Field(default=None, max_length=255)
     interval: FederationInterval | None = None
     enabled: bool | None = None

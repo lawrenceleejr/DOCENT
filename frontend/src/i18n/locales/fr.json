@@ -1144,7 +1144,7 @@
     "saved": "Enregistré.",
     "couldNotSave": "Impossible d'enregistrer",
     "rotateModalTitle": "Renouveler le jeton de fédération?",
-    "rotateModalBody": "Cela invalide immédiatement l'URL de votre fil actuelle. Toutes les communautés sœurs qui lisent vos données cesseront de se synchroniser et seront interrompues jusqu'à ce que vous leur envoyiez la nouvelle URL et qu'elles mettent à jour leur configuration. Ne faites cela que si le jeton actuel a pu être exposé : c'est irréversible.",
+    "rotateModalBody": "Cela invalide immédiatement l'URL de votre fil actuelle. Toutes les communautés sœurs qui lisent vos données cesseront de se synchroniser et seront interrompues jusqu'à ce que vous leur envoyiez la nouvelle URL et qu'elles la saisissent dans leurs propres paramètres de Fédération. Ne faites cela que si le jeton actuel a pu être exposé : c'est irréversible.",
     "rotateConfirm": "Oui, renouveler le jeton",
     "rotateCancel": "Annuler",
     "publishPlannedToggle": "Publier les événements planifiés",
@@ -1161,7 +1161,12 @@
     "tagFilterAll": "Tous les événements",
     "tagFilterLabel": "N'importer que les événements ainsi étiquetés (facultatif)",
     "tagFilterDescription": "Laissez vide pour importer tous les événements de cette communauté sœur. Ajoutez des étiquettes pour n'importer que ceux en portant au moins une.",
-    "tagFilterPlaceholder": "p. ex. nsf-career"
+    "tagFilterPlaceholder": "p. ex. nsf-career",
+    "replaceUrl": "Remplacer l'URL du fil",
+    "replaceUrlBody": "Collez la nouvelle URL envoyée par {{label}}, par exemple après le renouvellement de son jeton. L'intervalle de synchronisation, le filtre d'étiquettes et les événements déjà récupérés sont conservés.",
+    "newFeedUrlLabel": "Nouvelle URL du fil",
+    "replaceUrlFailed": "L'URL du fil n'a pas été modifiée : {{error}}",
+    "urlReplaced": "URL du fil remplacée."
   },
   "profileView": {
     "totalVisits": "Événements",

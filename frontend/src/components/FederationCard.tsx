@@ -21,7 +21,13 @@ import {
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { IconAlertTriangle, IconInfoCircle, IconRefresh, IconTrash } from '@tabler/icons-react';
+import {
+  IconAlertTriangle,
+  IconInfoCircle,
+  IconLink,
+  IconRefresh,
+  IconTrash,
+} from '@tabler/icons-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -55,6 +61,8 @@ export function FederationCard() {
   const [tagFilter, setTagFilter] = useState<string[]>([]);
   const [rotateModalOpen, { open: openRotate, close: closeRotate }] = useDisclosure(false);
   const [preview, setPreview] = useState<FederationPeerPreview | null>(null);
+  const [replacing, setReplacing] = useState<FederationPeer | null>(null);
+  const [newFeedUrl, setNewFeedUrl] = useState('');
 
   const intervalOptions = FEDERATION_INTERVALS.map((v) => ({
     value: v,
@@ -168,6 +176,25 @@ export function FederationCard() {
     },
     onError: showError,
   });
+
+  const replaceUrl = useMutation({
+    mutationFn: (peer: FederationPeer) =>
+      api.patch<FederationPeer>(`/api/admin/federation/peers/${peer.id}`, {
+        feed_url: newFeedUrl.trim(),
+      }),
+    // A URL that doesn't work is reported next to the field, not as a toast.
+    onSuccess: () => {
+      setReplacing(null);
+      invalidatePeers();
+      invalidateMerged();
+      notifications.show({ color: 'green', message: t('federationCard.urlReplaced') });
+    },
+  });
+  const openReplace = (peer: FederationPeer) => {
+    replaceUrl.reset();
+    setNewFeedUrl('');
+    setReplacing(peer);
+  };
 
   const syncOne = useMutation({
     mutationFn: (id: number) =>
@@ -503,6 +530,14 @@ export function FederationCard() {
                         <IconRefresh size={16} />
                       </ActionIcon>
                     </Tooltip>
+                    <Tooltip label={t('federationCard.replaceUrl')}>
+                      <ActionIcon aria-label={t('federationCard.replaceUrl')}
+                        variant="subtle"
+                        onClick={() => openReplace(peer)}
+                      >
+                        <IconLink size={16} />
+                      </ActionIcon>
+                    </Tooltip>
                     <Tooltip label={t('federationCard.remove')}>
                       <ActionIcon aria-label={t('federationCard.remove')}
                         color="red"
@@ -539,6 +574,61 @@ export function FederationCard() {
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
+
+      <Modal
+        opened={replacing !== null}
+        onClose={() => setReplacing(null)}
+        title={<Text fw={700}>{t('federationCard.replaceUrl')}</Text>}
+        size="lg"
+        centered
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (replacing) replaceUrl.mutate(replacing);
+          }}
+        >
+          <Stack>
+            <Text size="sm">
+              {t('federationCard.replaceUrlBody', {
+                label: replacing?.label || replacing?.feed_url,
+              })}
+            </Text>
+            <TextInput
+              label={t('federationCard.newFeedUrlLabel')}
+              placeholder={t('federationCard.feedUrlPlaceholder')}
+              data-autofocus
+              autoComplete="off"
+              value={newFeedUrl}
+              onChange={(e) => {
+                setNewFeedUrl(e.currentTarget.value);
+                replaceUrl.reset();
+              }}
+              error={
+                replaceUrl.error &&
+                t('federationCard.replaceUrlFailed', {
+                  error:
+                    replaceUrl.error instanceof ApiError
+                      ? replaceUrl.error.message
+                      : t('common.unexpectedError'),
+                })
+              }
+            />
+            <Group justify="flex-end">
+              <Button
+                variant="default"
+                onClick={() => setReplacing(null)}
+                disabled={replaceUrl.isPending}
+              >
+                {t('common.cancel')}
+              </Button>
+              <Button type="submit" loading={replaceUrl.isPending} disabled={!newFeedUrl.trim()}>
+                {t('federationCard.replaceUrl')}
+              </Button>
+            </Group>
+          </Stack>
+        </form>
+      </Modal>
     </Card>
   );
 }

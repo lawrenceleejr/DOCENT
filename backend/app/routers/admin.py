@@ -4,6 +4,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 from fastapi import APIRouter, Body, File, Form, HTTPException, Query, UploadFile, status
@@ -368,6 +369,16 @@ def _mask_feed_url(url: str) -> str:
     return fed.mask_feed_token(url)
 
 
+def _feed_url_or_400(raw: str) -> str:
+    url = raw.strip()
+    if not (url.startswith("http://") or url.startswith("https://")):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Feed URL must start with http:// or https://",
+        )
+    return url
+
+
 def _peer_out(peer: FederationPeer) -> FederationPeerOut:
     return FederationPeerOut(
         id=peer.id,
@@ -420,12 +431,7 @@ def preview_federation_peer(body: FederationPeerCreate, _admin: CurrentAdmin):
 
 @router.post("/federation/peers", response_model=FederationPeerOut, status_code=201)
 def add_federation_peer(body: FederationPeerCreate, _admin: CurrentAdmin, db: DbSession):
-    url = body.feed_url.strip()
-    if not (url.startswith("http://") or url.startswith("https://")):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Feed URL must start with http:// or https://",
-        )
+    url = _feed_url_or_400(body.feed_url)
     peer = FederationPeer(feed_url=url, interval=body.interval, tag_filter=body.tag_filter)
     db.add(peer)
     db.commit()
@@ -440,20 +446,34 @@ def update_federation_peer(
     peer_id: int, body: FederationPeerUpdate, _admin: CurrentAdmin, db: DbSession
 ):
     peer = _get_peer_or_404(peer_id, db)
+    resync = False
+    if body.feed_url is not None:
+        # Check first: a URL that doesn't work must not replace the current one.
+        url = _feed_url_or_400(body.feed_url)
+        try:
+            fed.check_feed(url)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        if urlsplit(url).netloc != urlsplit(peer.feed_url).netloc:
+            peer.label = None  # another address: take the name from the feed again
+        peer.feed_url = url
+        # Forget the old URL's failures, and make the next sync a full one.
+        peer.last_status = peer.last_error = peer.last_full_synced_at = None
+        peer.consecutive_failures = 0
+        resync = True
     if body.label is not None:
         peer.label = body.label.strip() or None
     if body.interval is not None:
         peer.interval = body.interval
     if body.enabled is not None:
         peer.enabled = body.enabled
-    resync = False
     if body.tag_filter is not None and body.tag_filter != (peer.tag_filter or []):
         peer.tag_filter = body.tag_filter
         resync = True
     db.commit()
     db.refresh(peer)
-    # A changed tag filter changes what should be cached — re-pull with a full
-    # reconcile so newly-included events arrive and excluded ones are pruned (#31).
+    # A changed URL or tag filter changes what should be cached — re-pull with a
+    # full reconcile so newly-included events arrive and excluded ones are pruned (#31).
     if resync and peer.enabled:
         fed.sync_peer(db, peer, force_full=True)
         db.refresh(peer)

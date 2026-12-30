@@ -1144,7 +1144,7 @@
     "saved": "Saved.",
     "couldNotSave": "Could not save",
     "rotateModalTitle": "Rotate the federation token?",
-    "rotateModalBody": "This immediately invalidates your current feed URL. Every sibling community that reads your data will stop syncing and break until you send them the new URL and they update their setup. Only do this if the current token may have been exposed — it can't be undone.",
+    "rotateModalBody": "This immediately invalidates your current feed URL. Every sibling community that reads your data will stop syncing and break until you send them the new URL and they enter it in their own Federation settings. Only do this if the current token may have been exposed — it can't be undone.",
     "rotateConfirm": "Yes, rotate the token",
     "rotateCancel": "Cancel",
     "publishPlannedToggle": "Publish planned events",
@@ -1161,7 +1161,12 @@
     "tagFilterAll": "All events",
     "tagFilterLabel": "Only pull events tagged (optional)",
     "tagFilterDescription": "Leave empty to pull all of this sibling's events. Add tags to pull only events carrying at least one of them.",
-    "tagFilterPlaceholder": "e.g. nsf-career"
+    "tagFilterPlaceholder": "e.g. nsf-career",
+    "replaceUrl": "Replace feed URL",
+    "replaceUrlBody": "Paste the new URL {{label}} sent you, for example after it rotated its token. Its sync interval, tag filter and the events already pulled are kept.",
+    "newFeedUrlLabel": "New feed URL",
+    "replaceUrlFailed": "The feed URL was not changed: {{error}}",
+    "urlReplaced": "Feed URL replaced."
   },
   "profileView": {
     "totalVisits": "Events",
