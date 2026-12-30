@@ -311,10 +311,10 @@ def sync_peer(
         if do_full:
             peer.last_full_synced_at = now
 
-        if not peer.label:
-            name = (envelope.get("instance_name") or "").strip()
-            if name:
-                peer.label = name[:255]
+        # Follow the sibling's own name, so a rename there shows up here.
+        name = str(envelope.get("instance_name") or "").strip()
+        if name:
+            peer.label = name[:255]
         peer.activity_count = db.scalar(
             select(func.count())
             .select_from(FederatedActivity)

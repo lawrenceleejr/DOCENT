@@ -216,7 +216,6 @@ export function FederationCard() {
     }: {
       id: number;
       patch: {
-        label?: string;
         interval?: FederationInterval;
         enabled?: boolean;
         tag_filter?: string[];

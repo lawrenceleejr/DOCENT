@@ -1167,7 +1167,7 @@
     "newFeedUrlLabel": "Bagong feed URL",
     "replaceUrlFailed": "Hindi binago ang feed URL: {{error}}",
     "urlReplaced": "Napalitan ang feed URL.",
-    "nameHint": "Makikita ka ng mga sibling community bilang “{{name}}”. Tiyaking sapat na tiyak ang pangalan para makilala ka ng mga nasa ibang lugar, at palitan ito bago ibahagi ang URL: pinapanatili nila ang pangalan mula sa una nilang pag-sync.",
+    "nameHint": "Makikita ka ng mga sibling community bilang “{{name}}”. Tiyaking sapat na tiyak ang pangalan para makilala ka ng mga nasa ibang lugar.",
     "nameMissingHint": "Wala pang pangalan ang iyong komunidad, kaya web address lang ang makikita ng mga sibling. Magtakda ng tiyak na pangalan ng komunidad sa bahagi ng pagpaparehistro sa itaas bago ibahagi ang URL.",
     "syncFailed": "Hindi nagtagumpay ang pag-sync",
     "noteLabel": "Tala para sa sarili (opsyonal)",

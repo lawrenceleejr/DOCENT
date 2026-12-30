@@ -1167,7 +1167,7 @@
     "newFeedUrlLabel": "新的動態消息 URL",
     "replaceUrlFailed": "動態消息 URL 未變更：{{error}}",
     "urlReplaced": "動態消息 URL 已替換。",
-    "nameHint": "姊妹社群會看到您的名稱為「{{name}}」。請確保名稱夠具體，讓其他地方的人能認出您，並在分享 URL 之前修改：姊妹社群會保留首次同步時的名稱。",
+    "nameHint": "姊妹社群會看到您的名稱為「{{name}}」。請確保名稱夠具體，讓其他地方的人能認出您。",
     "nameMissingHint": "您的社群還沒有名稱，姊妹社群只會看到一個網址。請先在上方的註冊部分設定具體的社群名稱，再分享 URL。",
     "syncFailed": "同步失敗",
     "noteLabel": "給自己的備註（選填）",

@@ -1167,7 +1167,7 @@
     "newFeedUrlLabel": "Nouvelle URL du fil",
     "replaceUrlFailed": "L'URL du fil n'a pas été modifiée : {{error}}",
     "urlReplaced": "URL du fil remplacée.",
-    "nameHint": "Les communautés sœurs vous verront sous le nom « {{name}} ». Vérifiez qu'il est assez précis pour vous reconnaître ailleurs, et modifiez-le avant de partager l'URL : elles conservent le nom reçu lors de leur première synchronisation.",
+    "nameHint": "Les communautés sœurs vous verront sous le nom « {{name}} ». Vérifiez qu'il est assez précis pour vous reconnaître ailleurs.",
     "nameMissingHint": "Votre communauté n'a pas encore de nom : les communautés sœurs ne verraient qu'une adresse web. Définissez un nom de la communauté précis dans la section d'inscription ci-dessus avant de partager l'URL.",
     "syncFailed": "Échec de la synchronisation",
     "noteLabel": "Note personnelle (facultatif)",

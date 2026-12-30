@@ -1167,7 +1167,7 @@
     "newFeedUrlLabel": "New feed URL",
     "replaceUrlFailed": "The feed URL was not changed: {{error}}",
     "urlReplaced": "Feed URL replaced.",
-    "nameHint": "Sibling communities will see you as “{{name}}”. Make sure that name is specific enough for people elsewhere to recognize you, and change it before you share the URL: siblings keep the name from their first sync.",
+    "nameHint": "Sibling communities will see you as “{{name}}”. Make sure that name is specific enough for people elsewhere to recognize you.",
     "nameMissingHint": "Your community has no name yet, so siblings would see only a web address. Set a specific Community name under Registration above before you share the URL.",
     "syncFailed": "Sync failed",
     "noteLabel": "Note to self (optional)",

@@ -1167,7 +1167,7 @@
     "newFeedUrlLabel": "URL nguồn cấp mới",
     "replaceUrlFailed": "URL nguồn cấp chưa được thay đổi: {{error}}",
     "urlReplaced": "Đã thay URL nguồn cấp.",
-    "nameHint": "Các cộng đồng đồng cấp sẽ thấy bạn với tên “{{name}}”. Hãy bảo đảm tên đủ cụ thể để người ở nơi khác nhận ra bạn, và đổi tên trước khi chia sẻ URL: họ giữ tên nhận được ở lần đồng bộ đầu tiên.",
+    "nameHint": "Các cộng đồng đồng cấp sẽ thấy bạn với tên “{{name}}”. Hãy bảo đảm tên đủ cụ thể để người ở nơi khác nhận ra bạn.",
     "nameMissingHint": "Cộng đồng của bạn chưa có tên nên các cộng đồng đồng cấp chỉ thấy một địa chỉ web. Hãy đặt tên cộng đồng cụ thể trong phần đăng ký ở trên trước khi chia sẻ URL.",
     "syncFailed": "Đồng bộ thất bại",
     "noteLabel": "Ghi chú cá nhân (không bắt buộc)",

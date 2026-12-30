@@ -409,7 +409,6 @@ def test_replace_peer_feed_url(client, monkeypatch):
         json={"feed_url": feed + "old", "interval": "hour", "tag_filter": []},
     ).json()
     path = f"/api/admin/federation/peers/{peer['id']}"
-    client.patch(path, json={"label": "Our friends"})
 
     good.clear()
     good.add("token=new")
@@ -428,12 +427,28 @@ def test_replace_peer_feed_url(client, monkeypatch):
 
     fixed = client.patch(path, json={"feed_url": f" {feed}new "}).json()
     assert fixed["last_status"] == "ok" and fixed["consecutive_failures"] == 0
-    assert (fixed["id"], fixed["interval"], fixed["label"]) == (peer["id"], "hour", "Our friends")
+    assert (fixed["id"], fixed["interval"], fixed["label"]) == (peer["id"], "hour", "Sibling Lab")
     assert fixed["activity_count"] == 2
 
-    # A different address is a different (or moved) community: use its own name.
+    # At another address it may be another community, so the old name goes even
+    # if the new feed doesn't give one.
+    monkeypatch.setitem(SAMPLE_ENVELOPE, "instance_name", None)
     moved = client.patch(path, json={"feed_url": "https://new.example.edu/feed?token=new"}).json()
-    assert moved["label"] == "Sibling Lab"
+    assert moved["label"] is None
+
+
+def test_peer_name_follows_the_siblings_own(client, monkeypatch):
+    register(client)
+    monkeypatch.setattr(fed, "fetch_peer", lambda url, **kwargs: SAMPLE_ENVELOPE)
+    url = "https://sib.example.edu/api/federation/activities?token=a"
+    peer = client.post("/api/admin/federation/peers", json={"feed_url": url}).json()
+    assert peer["label"] == "Sibling Lab"
+    sync = f"/api/admin/federation/peers/{peer['id']}/sync"
+    monkeypatch.setitem(SAMPLE_ENVELOPE, "instance_name", "Oslo Physics")
+    assert client.post(sync).json()["label"] == "Oslo Physics"
+    # A feed that gives no name leaves the last known one.
+    monkeypatch.setitem(SAMPLE_ENVELOPE, "instance_name", None)
+    assert client.post(sync).json()["label"] == "Oslo Physics"
 
 
 def test_peer_notes(client, monkeypatch):

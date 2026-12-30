@@ -26,7 +26,7 @@ images to GHCR (`ghcr.io/lawrenceleejr/docent-{backend,frontend,backup}`).
 - **Notes on siblings**: a private reminder next to each sibling community, such
   as who to contact there. Only this instance's admins see it.
 - The Federation settings show the name siblings will see for your community,
-  with a reminder to make it specific before sharing your feed URL.
+  with a reminder to make it specific.
 - **Time format**: 24-hour (14:30) or 12-hour (2:30 PM), set for the community
   under **Admin → Registration** and overridable by each member in their
   profile. It applies to event times, the event form and admin timestamps. The
@@ -53,6 +53,9 @@ images to GHCR (`ghcr.io/lawrenceleejr/docent-{backend,frontend,backup}`).
   explanation. Ambiguous dates in an imported CSV follow the same format.
 - **Sync now**, **Sync all now** and adding a sibling said all was well even when
   the sync failed. They now show which sibling failed and why.
+- Renaming a community now reaches its siblings: a sibling's name is updated on
+  every sync, where it used to stay as it was on the first one. Siblings on an
+  older version keep the first name until they upgrade.
 - Events on the same day are listed in order of start time.
 - The calendar pop-up is in the interface language, and weeks start on Sunday
   where dates are written month first.

@@ -461,14 +461,12 @@ def update_federation_peer(
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
         if urlsplit(url).netloc != urlsplit(peer.feed_url).netloc:
-            peer.label = None  # another address: take the name from the feed again
+            peer.label = None  # maybe another community: don't keep this one's name
         peer.feed_url = url
         # Forget the old URL's failures, and make the next sync a full one.
         peer.last_status = peer.last_error = peer.last_full_synced_at = None
         peer.consecutive_failures = 0
         resync = True
-    if body.label is not None:
-        peer.label = body.label.strip() or None
     if body.interval is not None:
         peer.interval = body.interval
     if body.enabled is not None:
