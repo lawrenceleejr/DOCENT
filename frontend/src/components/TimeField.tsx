@@ -1,5 +1,5 @@
 import { Autocomplete, SegmentedControl, type AutocompleteProps } from '@mantine/core';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clock12, formatTime, halfDay, parseTime, type HalfDay, type TimeFormat } from '../lib/time';
 import { useTimeFormat } from '../lib/useTimeFormat';
@@ -46,12 +46,12 @@ export function TimeField({ value = '', onChange, onFocus, onBlur, ...props }: T
   // The AM/PM the person settled on, for times typed without one. Until they
   // do, a bare time means the daytime one: 7-11 AM, 12-6 PM.
   const [half, setHalf] = useState<HalfDay | null>(null);
+  const picking = useRef(false);
 
   const isTime = parseTime(value) === value;
   const parse = (text: string) => parseTime(text, is12h ? (half ?? 'daytime') : undefined);
   const tidy = isTime ? (is12h ? clock12(value) : value) : value;
-  const shown = draft ?? tidy;
-  const options = !shown || shown === tidy ? DAYTIME : matching(shown, parse(shown), format);
+  const options = draft?.trim() ? matching(draft, parse(draft), format) : DAYTIME;
 
   return (
     <Autocomplete
@@ -64,6 +64,8 @@ export function TimeField({ value = '', onChange, onFocus, onBlur, ...props }: T
         is12h && (
           <SegmentedControl
             size="xs"
+            bg="transparent"
+            color="var(--mantine-primary-color-filled)"
             aria-label={t('timeFormat.amPm')}
             data={['AM', 'PM']}
             value={isTime ? halfDay(value) : (half ?? '')}
@@ -78,13 +80,18 @@ export function TimeField({ value = '', onChange, onFocus, onBlur, ...props }: T
       {...props}
       data={options.map((time) => formatTime(time, format))}
       filter={({ options: all }) => all}
-      value={shown}
+      value={draft ?? tidy}
       onChange={(text) => {
-        setDraft(text);
+        // A time picked from the list is finished; typed text may not be.
+        setDraft(picking.current ? null : text);
+        picking.current = false;
         if (!text.trim()) setHalf(null);
         onChange?.(parse(text) ?? text.trim());
       }}
-      onOptionSubmit={() => setHalf(null)}
+      onOptionSubmit={() => {
+        picking.current = true;
+        setHalf(null);
+      }}
       onFocus={(event) => {
         // Keep an evening or early time's AM/PM when its digits are edited.
         if (isTime && halfDay(value) !== halfDay(parseTime(clock12(value), 'daytime')!)) {
