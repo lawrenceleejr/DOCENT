@@ -360,15 +360,29 @@ def parse_date(value: str | None, dayfirst: bool = False) -> date | None:
     return None
 
 
+_TIME_RE = re.compile(
+    r"(?<!\d)(?:(\d{1,2}):(\d{2})(?::\d{2})?|(\d{1,2})(?=\s*[ap]\.?m\b))\s*(?:([ap])\.?m\b)?",
+    re.IGNORECASE,
+)
+
+
 def _parse_time(value: str | None) -> str | None:
-    if not value:
+    """The first time of day in a cell, as 24-hour "HH:MM". Understands 14:30,
+    14:30:00, 2:30 PM, 2:30 p.m. and 2 PM."""
+    m = _TIME_RE.search(value or "")
+    if not m:
         return None
-    m = re.search(r"(\d{1,2}):(\d{2})", value)
-    if m:
-        h, mi = int(m.group(1)), int(m.group(2))
-        if 0 <= h < 24 and 0 <= mi < 60:
-            return f"{h:02d}:{mi:02d}"
-    return None
+    hour, minute = int(m.group(1) or m.group(3)), int(m.group(2) or 0)
+    half = (m.group(4) or "").lower()
+    if half and 1 <= hour <= 12:
+        hour = hour % 12 + (12 if half == "p" else 0)
+    elif not half and hour <= 12 and re.search(r"\d\s*[ap]\.?m\b", value, re.IGNORECASE):
+        # "2:30-4:00 PM": the start's half of the day isn't stated. Leave it
+        # blank rather than record an afternoon event as 02:30.
+        return None
+    if hour > 23 or minute > 59:
+        return None
+    return f"{hour:02d}:{minute:02d}"
 
 
 def _build_draft(index: int, raw: dict[str, str], mapping: dict[str, str], dayfirst: bool) -> DraftEvent:

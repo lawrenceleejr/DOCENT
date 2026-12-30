@@ -64,6 +64,9 @@ A pre-release audit of security, installation and usability.
   computers set to 24-hour time. DOCENT now draws the field itself: it always
   shows 24-hour time, like the rest of the app, and also understands `2:30 pm`,
   `14.30` and `14h30` when typed (#90).
+- **CSV imports ignored AM/PM**, so an event at `2:30 PM` was imported as
+  02:30. Both 12- and 24-hour times are now read correctly. Events already
+  imported this way keep the wrong time; correct them on the event's page.
 - The privacy policy template and `PRIVACY.md` said notes were visible only to
   their author and admins, and that reports exclude host names. Both now match
   the app: notes are visible to signed-in members, and reports list the host's
